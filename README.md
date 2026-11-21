@@ -60,7 +60,7 @@ Programmatic access: `BrainAppeal\FormStorage\Translation\FormTranslator::transl
 
 ## powermail migration
 
-When `brainappeal/powermail2form` is installed, localized powermail records (field titles,
+When `brainappeal/brain-powermail2form` is installed, localized powermail records (field titles,
 placeholders, descriptions, option labels, mandatory texts, page titles, submit button
 labels and localized plugin mail texts) are migrated automatically as translations of the
 new form (`PowermailTranslationListener` listening to `AfterFormMigratedEvent`).
