@@ -116,14 +116,21 @@ final readonly class PowermailTranslationListener
             $add($languageUid, 'elements', $identifier, 'label', $label);
         } else {
             $add($languageUid, 'elements', $identifier, 'label', (string)($row['title'] ?? ''));
+            // options are matched by explicit value first, otherwise by position; options without
+            // value use their label as value (same rule as the migration)
+            $defaultsByValue = [];
+            foreach ($defaultOptions as $default) {
+                $defaultsByValue[$default['value'] !== '' ? $default['value'] : $default['label']] = $default;
+            }
             foreach ($translatedOptions as $index => $option) {
-                $default = $defaultOptions[$index] ?? null;
+                $default = ($option['explicitValue'] && isset($defaultsByValue[$option['value']]))
+                    ? $defaultsByValue[$option['value']]
+                    : ($defaultOptions[$index] ?? null);
                 if ($default === null) {
                     continue;
                 }
-                // options are matched by value when values are explicit, otherwise by position
-                $value = $default['explicitValue'] ? $default['value'] : ($default['value'] !== '' ? $default['value'] : $default['label']);
-                if ($default['explicitValue'] && $option['explicitValue'] && $option['value'] !== $default['value']) {
+                $value = $default['value'] !== '' ? $default['value'] : $default['label'];
+                if ($value === '') {
                     continue;
                 }
                 $add($languageUid, 'options', $identifier, $value, $option['label']);

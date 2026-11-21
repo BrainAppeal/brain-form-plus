@@ -4,8 +4,12 @@ CREATE TABLE tx_formstorage_element (
 	sorting int(11) unsigned DEFAULT '0' NOT NULL,
 	label text,
 	default_value text,
+	placeholder text,
 	element_description text,
 	text mediumtext,
+	submit_button_label text,
+	next_button_label text,
+	previous_button_label text,
 
 	KEY form_definition (form_definition),
 	KEY parent (parent),
