@@ -1,0 +1,45 @@
+{
+  "name": "brainappeal/form-storage",
+  "description": "Structured database storage for TYPO3 EXT:form definitions with record based translations",
+  "type": "typo3-cms-extension",
+  "keywords": [
+    "TYPO3 CMS",
+    "form",
+    "storage",
+    "translation",
+    "Brain Appeal"
+  ],
+  "homepage": "https://www.brain-appeal.com/",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "Brain Appeal",
+      "email": "dev-admin@brain-appeal.com",
+      "homepage": "https://www.brain-appeal.com/",
+      "role": "Company"
+    }
+  ],
+  "require": {
+    "php": "^8.2",
+    "typo3/cms-core": "^14.3",
+    "typo3/cms-form": "^14.3"
+  },
+  "suggest": {
+    "brainappeal/powermail2form": "Migrates powermail forms including their translations into the structured storage"
+  },
+  "extra": {
+    "typo3/cms": {
+      "extension-key": "brain_form_storage"
+    }
+  },
+  "autoload": {
+    "psr-4": {
+      "BrainAppeal\\FormStorage\\": "Classes/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "BrainAppeal\\FormStorage\\Tests\\": "Tests/"
+    }
+  }
+}

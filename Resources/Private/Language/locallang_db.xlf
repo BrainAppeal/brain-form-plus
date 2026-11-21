@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0" xmlns="urn:oasis:names:tc:xliff:document:1.1">
+	<file source-language="en" datatype="plaintext" original="EXT:brain_form_storage/Resources/Private/Language/locallang_db.xlf" date="2026-11-21T12:00:00Z" product-name="brain_form_storage">
+		<header/>
+		<body>
+			<trans-unit id="element"><source>Form element</source></trans-unit>
+			<trans-unit id="element.form_definition"><source>Form definition</source></trans-unit>
+			<trans-unit id="element.parent"><source>Parent element</source></trans-unit>
+			<trans-unit id="element.type"><source>Element type</source></trans-unit>
+			<trans-unit id="element.identifier"><source>Identifier</source></trans-unit>
+			<trans-unit id="element.label"><source>Label</source></trans-unit>
+			<trans-unit id="element.default_value"><source>Default value</source></trans-unit>
+			<trans-unit id="element.placeholder"><source>Placeholder</source></trans-unit>
+			<trans-unit id="element.element_description"><source>Description</source></trans-unit>
+			<trans-unit id="element.text"><source>Text (static text element)</source></trans-unit>
+			<trans-unit id="element.submit_button_label"><source>Submit button label</source></trans-unit>
+			<trans-unit id="element.next_button_label"><source>Next button label</source></trans-unit>
+			<trans-unit id="element.previous_button_label"><source>Previous button label</source></trans-unit>
+			<trans-unit id="element.configuration"><source>Further configuration (JSON)</source></trans-unit>
+			<trans-unit id="element.validators"><source>Validators (JSON)</source></trans-unit>
+			<trans-unit id="element.variants"><source>Variants (JSON)</source></trans-unit>
+			<trans-unit id="element.tab.translation"><source>Texts</source></trans-unit>
+			<trans-unit id="element.tab.technical"><source>Technical</source></trans-unit>
+			<trans-unit id="option"><source>Form element option</source></trans-unit>
+			<trans-unit id="option.element"><source>Form element</source></trans-unit>
+			<trans-unit id="option.value"><source>Value</source></trans-unit>
+			<trans-unit id="option.label"><source>Label</source></trans-unit>
+			<trans-unit id="message"><source>Validation error message</source></trans-unit>
+			<trans-unit id="message.element"><source>Form element</source></trans-unit>
+			<trans-unit id="message.code"><source>Error code</source></trans-unit>
+			<trans-unit id="message.message"><source>Message</source></trans-unit>
+			<trans-unit id="finisher"><source>Form finisher</source></trans-unit>
+			<trans-unit id="finisher.form_definition"><source>Form definition</source></trans-unit>
+			<trans-unit id="finisher.identifier"><source>Finisher</source></trans-unit>
+			<trans-unit id="finisher.subject"><source>Subject</source></trans-unit>
+			<trans-unit id="finisher.message"><source>Message</source></trans-unit>
+			<trans-unit id="finisher.options"><source>Further options (JSON)</source></trans-unit>
+			<trans-unit id="storage.description"><source>Structured database storage (element records with translations)</source></trans-unit>
+		</body>
+	</file>
+</xliff>

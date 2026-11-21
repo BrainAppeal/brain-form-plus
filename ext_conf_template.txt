@@ -1,0 +1,2 @@
+# cat=basic; type=int+; label=Storage page: Page uid (usually a system folder) where element, option, message and finisher records are stored. 0 = root level. Editors need access to this page to translate forms in the list module.
+storagePid = 0
