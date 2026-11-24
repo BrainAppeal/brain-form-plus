@@ -10,6 +10,7 @@ use BrainAppeal\FormStorage\Service\StorageSettings;
 use BrainAppeal\FormStorage\Service\StructureReader;
 use BrainAppeal\FormStorage\Service\StructureWriter;
 use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Utility\MathUtility;
 use TYPO3\CMS\Form\Domain\DTO\FormData;
 use TYPO3\CMS\Form\Domain\DTO\SearchCriteria;
@@ -59,7 +60,12 @@ final readonly class StructuredDatabaseStorageAdapter implements StorageAdapterI
 
     public function getDescription(): string
     {
-        return 'LLL:EXT:brain_form_storage/Resources/Private/Language/locallang_db.xlf:storage.description';
+        // EXT:form resolves adapter labels only against its own translation files, so the text is translated here
+        $languageService = $GLOBALS['LANG'] ?? null;
+        $description = $languageService instanceof LanguageService
+            ? $languageService->sL('LLL:EXT:brain_form_storage/Resources/Private/Language/locallang_db.xlf:storage.description')
+            : '';
+        return $description !== '' ? $description : 'Structured database storage (element records with translations)';
     }
 
     public function getIconIdentifier(): string
@@ -110,7 +116,7 @@ final readonly class StructuredDatabaseStorageAdapter implements StorageAdapterI
         $formUid = $this->extractUid($saved);
 
         try {
-            $this->writer->write($formUid, $data->toArray(), $this->settings->getStoragePid());
+            $this->writer->write($formUid, $data->toArray(), $this->settings->resolveStoragePid($formUid, $context?->pid));
         } catch (\Throwable $exception) {
             throw new PersistenceManagerException(
                 sprintf('The structure of form "%s" could not be saved: %s', $data->identifier, $exception->getMessage()),

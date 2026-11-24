@@ -79,6 +79,76 @@ final readonly class StructureRepository
             ->fetchAllAssociative();
     }
 
+    /**
+     * Page uid the structured rows of a form live on (pid of the root element), null when the form has no structure yet.
+     */
+    public function findStoragePid(int $formUid): ?int
+    {
+        $queryBuilder = $this->createQueryBuilder(ElementMapper::TABLE);
+        $pid = $queryBuilder
+            ->select('pid')
+            ->from(ElementMapper::TABLE)
+            ->where(
+                $queryBuilder->expr()->eq('form_definition', $queryBuilder->createNamedParameter($formUid, ParameterType::INTEGER)),
+                $queryBuilder->expr()->eq('parent', 0),
+                $queryBuilder->expr()->eq('sys_language_uid', 0)
+            )
+            ->setMaxResults(1)
+            ->executeQuery()
+            ->fetchOne();
+        return $pid === false ? null : (int)$pid;
+    }
+
+    /**
+     * Languages for which at least one element of the form has been localized.
+     *
+     * @return list<int>
+     */
+    public function findTranslatedLanguages(int $formUid): array
+    {
+        $queryBuilder = $this->createQueryBuilder(ElementMapper::TABLE);
+        $rows = $queryBuilder
+            ->select('sys_language_uid')
+            ->from(ElementMapper::TABLE)
+            ->where(
+                $queryBuilder->expr()->eq('form_definition', $queryBuilder->createNamedParameter($formUid, ParameterType::INTEGER)),
+                $queryBuilder->expr()->gt('sys_language_uid', 0)
+            )
+            ->groupBy('sys_language_uid')
+            ->executeQuery()
+            ->fetchFirstColumn();
+        return array_map('intval', $rows);
+    }
+
+    /**
+     * Moves all structured rows of a form (all languages) to another page.
+     */
+    public function updatePid(int $formUid, int $pid): void
+    {
+        $queryBuilder = $this->createQueryBuilder(ElementMapper::TABLE);
+        $elementUids = array_map('intval', $queryBuilder
+            ->select('uid')
+            ->from(ElementMapper::TABLE)
+            ->where($queryBuilder->expr()->eq('form_definition', $queryBuilder->createNamedParameter($formUid, ParameterType::INTEGER)))
+            ->executeQuery()
+            ->fetchFirstColumn());
+
+        foreach ([ElementMapper::TABLE, FinisherMapper::TABLE] as $table) {
+            $this->connectionPool->getConnectionForTable($table)->update($table, ['pid' => $pid], ['form_definition' => $formUid]);
+        }
+        if ($elementUids === []) {
+            return;
+        }
+        foreach ([ElementMapper::TABLE_OPTION, ElementMapper::TABLE_MESSAGE] as $table) {
+            $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
+            $queryBuilder
+                ->update($table)
+                ->set('pid', $pid)
+                ->where($queryBuilder->expr()->in('element', $queryBuilder->createNamedParameter($elementUids, Connection::PARAM_INT_ARRAY)))
+                ->executeStatement();
+        }
+    }
+
     public function hasStructure(int $formUid): bool
     {
         $queryBuilder = $this->createQueryBuilder(ElementMapper::TABLE);

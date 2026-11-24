@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace BrainAppeal\FormStorage\EventListener;
 
+use BrainAppeal\FormStorage\Repository\StructureRepository;
+use BrainAppeal\FormStorage\Service\FormStructureCache;
+use BrainAppeal\FormStorage\Service\StorageSettings;
 use BrainAppeal\FormStorage\Translation\FormTranslator;
 use BrainAppeal\Powermail2form\Converter\ConversionContext;
 use BrainAppeal\Powermail2form\Converter\MarkerReplacer;
@@ -18,13 +21,19 @@ use TYPO3\CMS\Core\Attribute\AsEventListener;
 use TYPO3\CMS\Core\Utility\MathUtility;
 
 /**
- * Migrates the localized powermail records (forms, pages, fields, plugin mail texts) into
- * translations of the structured form storage after brain_powermail2form created a form.
+ * After brain_powermail2form created a form:
+ * - moves the structured rows to the page of the powermail form (so that editors with access to that
+ *   page can translate the form in the list module / FormEngine), see extension setting "migrateToPowermailPage"
+ * - migrates the localized powermail records (forms, pages, fields, plugin mail texts) into
+ *   translations of the structured form storage
  */
 final readonly class PowermailTranslationListener
 {
     public function __construct(
         private FormTranslator $translator,
+        private StructureRepository $repository,
+        private StorageSettings $settings,
+        private FormStructureCache $cache,
         private LoggerInterface $logger,
     ) {}
 
@@ -37,6 +46,11 @@ final readonly class PowermailTranslationListener
         $form = $event->powermailForm;
         $formUid = (int)$event->persistenceIdentifier;
         $rootIdentifier = (string)($event->definition['identifier'] ?? '');
+
+        if ($form->pid > 0 && $this->settings->migrateToPowermailPage() && $this->repository->findStoragePid($formUid) !== null) {
+            $this->repository->updatePid($formUid, $form->pid);
+            $this->cache->flushForm($formUid);
+        }
         $optionsParser = new OptionsParser();
 
         /** @var array<int, array{elements: array<string, array<string, string>>, options: array<string, array<string, string>>, messages: array<string, array<int, string>>, finishers: array<string, array<string, string>>}> $perLanguage */

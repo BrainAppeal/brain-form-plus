@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0" xmlns="urn:oasis:names:tc:xliff:document:1.1">
+	<file source-language="en" target-language="de" datatype="plaintext" original="EXT:brain_form_storage/Resources/Private/Language/locallang_db.xlf" date="2026-11-24T12:00:00Z" product-name="brain_form_storage">
+		<header/>
+		<body>
+			<trans-unit id="element">
+				<source>Form element</source>
+				<target>Formularelement</target>
+			</trans-unit>
+			<trans-unit id="element.form_definition">
+				<source>Form definition</source>
+				<target>Formulardefinition</target>
+			</trans-unit>
+			<trans-unit id="element.parent">
+				<source>Parent element</source>
+				<target>Übergeordnetes Element</target>
+			</trans-unit>
+			<trans-unit id="element.type">
+				<source>Element type</source>
+				<target>Elementtyp</target>
+			</trans-unit>
+			<trans-unit id="element.identifier">
+				<source>Identifier</source>
+				<target>Bezeichner</target>
+			</trans-unit>
+			<trans-unit id="element.label">
+				<source>Label</source>
+				<target>Beschriftung</target>
+			</trans-unit>
+			<trans-unit id="element.default_value">
+				<source>Default value</source>
+				<target>Standardwert</target>
+			</trans-unit>
+			<trans-unit id="element.placeholder">
+				<source>Placeholder</source>
+				<target>Platzhalter</target>
+			</trans-unit>
+			<trans-unit id="element.element_description">
+				<source>Description</source>
+				<target>Beschreibung</target>
+			</trans-unit>
+			<trans-unit id="element.text">
+				<source>Text (static text element)</source>
+				<target>Text (statisches Textelement)</target>
+			</trans-unit>
+			<trans-unit id="element.submit_button_label">
+				<source>Submit button label</source>
+				<target>Beschriftung Absenden-Button</target>
+			</trans-unit>
+			<trans-unit id="element.next_button_label">
+				<source>Next button label</source>
+				<target>Beschriftung Weiter-Button</target>
+			</trans-unit>
+			<trans-unit id="element.previous_button_label">
+				<source>Previous button label</source>
+				<target>Beschriftung Zurück-Button</target>
+			</trans-unit>
+			<trans-unit id="element.configuration">
+				<source>Further configuration (JSON)</source>
+				<target>Weitere Konfiguration (JSON)</target>
+			</trans-unit>
+			<trans-unit id="element.validators">
+				<source>Validators (JSON)</source>
+				<target>Validatoren (JSON)</target>
+			</trans-unit>
+			<trans-unit id="element.variants">
+				<source>Variants (JSON)</source>
+				<target>Varianten (JSON)</target>
+			</trans-unit>
+			<trans-unit id="element.tab.translation">
+				<source>Texts</source>
+				<target>Texte</target>
+			</trans-unit>
+			<trans-unit id="element.tab.technical">
+				<source>Technical</source>
+				<target>Technisch</target>
+			</trans-unit>
+			<trans-unit id="option">
+				<source>Form element option</source>
+				<target>Option eines Formularelements</target>
+			</trans-unit>
+			<trans-unit id="option.element">
+				<source>Form element</source>
+				<target>Formularelement</target>
+			</trans-unit>
+			<trans-unit id="option.value">
+				<source>Value</source>
+				<target>Wert</target>
+			</trans-unit>
+			<trans-unit id="option.label">
+				<source>Label</source>
+				<target>Beschriftung</target>
+			</trans-unit>
+			<trans-unit id="message">
+				<source>Validation error message</source>
+				<target>Validierungs-Fehlermeldung</target>
+			</trans-unit>
+			<trans-unit id="message.element">
+				<source>Form element</source>
+				<target>Formularelement</target>
+			</trans-unit>
+			<trans-unit id="message.code">
+				<source>Error code</source>
+				<target>Fehlercode</target>
+			</trans-unit>
+			<trans-unit id="message.message">
+				<source>Message</source>
+				<target>Meldung</target>
+			</trans-unit>
+			<trans-unit id="finisher">
+				<source>Form finisher</source>
+				<target>Formular-Finisher</target>
+			</trans-unit>
+			<trans-unit id="finisher.form_definition">
+				<source>Form definition</source>
+				<target>Formulardefinition</target>
+			</trans-unit>
+			<trans-unit id="finisher.identifier">
+				<source>Finisher</source>
+				<target>Finisher</target>
+			</trans-unit>
+			<trans-unit id="finisher.subject">
+				<source>Subject</source>
+				<target>Betreff</target>
+			</trans-unit>
+			<trans-unit id="finisher.message">
+				<source>Message</source>
+				<target>Nachricht</target>
+			</trans-unit>
+			<trans-unit id="finisher.options">
+				<source>Further options (JSON)</source>
+				<target>Weitere Optionen (JSON)</target>
+			</trans-unit>
+			<trans-unit id="storage.description">
+				<source>Structured database storage (element records with translations)</source>
+				<target>Strukturierte Datenbank-Speicherung (Element-Datensätze mit Übersetzungen)</target>
+			</trans-unit>
+			<trans-unit id="translate.button">
+				<source>Translate</source>
+				<target>Übersetzen</target>
+			</trans-unit>
+			<trans-unit id="translate.button.title">
+				<source>Edit the translations of this form (labels, placeholders, descriptions, options, error messages, mail texts)</source>
+				<target>Übersetzungen dieses Formulars bearbeiten (Beschriftungen, Platzhalter, Beschreibungen, Optionen, Fehlermeldungen, Mailtexte)</target>
+			</trans-unit>
+			<trans-unit id="translate.group.existing">
+				<source>Edit translation</source>
+				<target>Übersetzung bearbeiten</target>
+			</trans-unit>
+			<trans-unit id="translate.group.new">
+				<source>Create translation</source>
+				<target>Übersetzung anlegen</target>
+			</trans-unit>
+			<trans-unit id="translate.title">
+				<source>Translate form</source>
+				<target>Formular übersetzen</target>
+			</trans-unit>
+			<trans-unit id="translate.error.formNotFound">
+				<source>The form could not be found.</source>
+				<target>Das Formular wurde nicht gefunden.</target>
+			</trans-unit>
+			<trans-unit id="translate.error.noFormAccess">
+				<source>You are not allowed to edit this form.</source>
+				<target>Sie dürfen dieses Formular nicht bearbeiten.</target>
+			</trans-unit>
+			<trans-unit id="translate.error.noTableAccess">
+				<source>You are not allowed to modify records of table "%s". Please ask an administrator to grant access to the form storage tables.</source>
+				<target>Sie dürfen Datensätze der Tabelle "%s" nicht bearbeiten. Bitten Sie einen Administrator, den Zugriff auf die Formular-Speichertabellen freizugeben.</target>
+			</trans-unit>
+			<trans-unit id="translate.error.noLanguageAccess">
+				<source>The requested language is not available for this form or you are not allowed to edit it.</source>
+				<target>Die gewünschte Sprache ist für dieses Formular nicht verfügbar oder Sie dürfen sie nicht bearbeiten.</target>
+			</trans-unit>
+			<trans-unit id="translate.error.noStructure">
+				<source>This form has no structured records yet. Save it once in the form editor or run "form-storage:convert".</source>
+				<target>Dieses Formular hat noch keine strukturierten Datensätze. Speichern Sie es einmal im Formular-Editor oder führen Sie "form-storage:convert" aus.</target>
+			</trans-unit>
+			<trans-unit id="translate.error.localizeFailed">
+				<source>The translation records could not be created: %s</source>
+				<target>Die Übersetzungsdatensätze konnten nicht angelegt werden: %s</target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

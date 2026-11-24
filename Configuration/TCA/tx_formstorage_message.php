@@ -8,6 +8,7 @@ return [
         'label' => 'message',
         'label_alt' => 'code',
         'label_alt_force' => true,
+        'label_userFunc' => \BrainAppeal\FormStorage\Backend\RecordTitle::class . '->messageTitle',
         'tstamp' => 'tstamp',
         'crdate' => 'crdate',
         'delete' => 'deleted',

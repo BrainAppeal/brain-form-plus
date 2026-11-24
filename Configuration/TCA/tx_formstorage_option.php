@@ -8,6 +8,7 @@ return [
         'label' => 'label',
         'label_alt' => 'value',
         'label_alt_force' => true,
+        'label_userFunc' => \BrainAppeal\FormStorage\Backend\RecordTitle::class . '->optionTitle',
         'tstamp' => 'tstamp',
         'crdate' => 'crdate',
         'delete' => 'deleted',

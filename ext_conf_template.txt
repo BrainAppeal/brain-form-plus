@@ -1,2 +1,5 @@
-# cat=basic; type=int+; label=Storage page: Page uid (usually a system folder) where element, option, message and finisher records are stored. 0 = root level. Editors need access to this page to translate forms in the list module.
+# cat=basic; type=int+; label=Storage page: Page uid (usually a system folder) where element, option, message and finisher records of forms created in the form editor are stored. 0 = root level. Editors need access to this page (or the "Translate" button in the form editor) to translate forms.
 storagePid = 0
+
+# cat=basic; type=boolean; label=Migrated powermail forms: store on powermail page: Store the records of a form migrated by EXT:brain_powermail2form on the page of the original powermail form instead of the storage page above.
+migrateToPowermailPage = 1

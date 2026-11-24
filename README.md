@@ -43,20 +43,41 @@ vendor/bin/typo3 form-storage:convert --to-json
 
 ## Extension configuration
 
-`storagePid` (default `0`): page uid of a system folder where the structured records are
-stored. Editors need access to that folder (and to the four tables) to translate forms in the
-list module; the form editor itself is not affected. Note that TYPO3 keeps `form_definition`
-records on the root level regardless.
+* `storagePid` (default `0`): page uid (usually a system folder) where the structured records of
+  forms created in the form editor are stored. `0` = root level. Once a form has records, later
+  saves keep them on that page.
+* `migrateToPowermailPage` (default `1`): records of forms migrated by `brain_powermail2form` are
+  stored on the page of the original powermail form (e.g. the folder holding the powermail
+  fields), so the editors who could maintain the powermail form can translate the new one.
+  Set to `0` to use `storagePid` for migrated forms as well.
+
+TYPO3 keeps `form_definition` records on the root level regardless.
 
 ## Translating a form
 
-1. Open the storage folder (or root level as admin) in the list module.
-2. Localize the element/option/message/finisher records ("Localize" button) and edit the
-   translatable fields. Fields in "parent" state follow the default language automatically.
-3. The frontend uses the translation of the current site language, falling back along the
-   configured fallback chain; empty translated fields fall back to the default language.
+Open the form in the form editor and use the **Translate** drop down in the doc header (top
+right). It lists the site languages of the storage page; choosing one
 
-Programmatic access: `BrainAppeal\FormStorage\Translation\FormTranslator::translateForm()`.
+1. localizes all element/option/message/finisher records of the form that have no translation
+   in that language yet (regular DataHandler localization, "parent" state for every field), and
+2. opens all translation records of the form in one FormEngine document, reduced to the
+   translatable fields (labels, placeholders, descriptions, default values, static texts, button
+   labels, option labels, error messages, finisher subject/message).
+
+Fields left in "parent" state follow the default language automatically. The frontend uses the
+translation of the current site language, falling back along the configured fallback chain;
+empty translated fields fall back to the default language.
+
+Required permissions for editors: access to the form module and `form_definition` (as for any
+database form), `tables_select` / `tables_modify` for `tx_formstorage_element`,
+`tx_formstorage_option`, `tx_formstorage_message`, `tx_formstorage_finisher`, the language in
+"allowed languages" and editing rights on the storage page (records on the root level are
+editable without a page mount thanks to `ignoreRootLevelRestriction`). The same permissions
+are needed to save a form in the form editor, because the structured rows are written with
+the permissions of the current user.
+
+Alternatively the records can be localized and edited in the list module like any other
+record. Programmatic access: `BrainAppeal\FormStorage\Translation\FormTranslator::translateForm()`.
 
 ## powermail migration
 
@@ -67,8 +88,9 @@ new form (`PowermailTranslationListener` listening to `AfterFormMigratedEvent`).
 
 ## Limitations
 
-* The form editor edits the default language only. Elements removed in the editor lose their
-  translations (DataHandler deletes them together with the default record).
+* The form editor itself edits the default language only; translations are maintained in
+  FormEngine (see above). Elements removed in the editor lose their translations (DataHandler
+  deletes them together with the default record).
 * Non-string default values (e.g. multi select defaults) and all other structural properties
   are not translatable; they live in the JSON columns.
 * Uninstalling the extension without `form-storage:convert --to-json` leaves the

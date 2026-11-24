@@ -109,7 +109,7 @@ final class ConvertCommand extends Command
                 $definition['label'] = (string)($definition['label'] ?? $row['label']);
                 $io->writeln(sprintf(' %s #%d %s => structured (%d top level elements, %d finishers)', $dryRun ? '○' : '✓', $uid, $row['identifier'], count($definition['renderables'] ?? []), count($definition['finishers'] ?? [])));
                 if (!$dryRun) {
-                    $this->writer->write($uid, $definition, $this->settings->getStoragePid());
+                    $this->writer->write($uid, $definition, $this->settings->resolveStoragePid($uid));
                     $formData = FormData::fromArray($definition);
                     $head = new FormData($formData->identifier, $formData->type, $formData->name, $formData->prototypeName, [], [], [], []);
                     if (!$this->formDefinitionRepository->update($uid, $head)) {

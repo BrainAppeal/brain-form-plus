@@ -24,6 +24,9 @@ services:
   BrainAppeal\FormStorage\Hooks\DataHandlerHook:
     public: true
 
+  BrainAppeal\FormStorage\Controller\TranslateController:
+    public: true
+
   BrainAppeal\FormStorage\Command\ConvertCommand:
     tags:
       - name: console.command
