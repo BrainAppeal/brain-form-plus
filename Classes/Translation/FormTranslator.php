@@ -23,7 +23,7 @@ final readonly class FormTranslator
 
     /**
      * @param array<string, array<string, string>> $elements identifier => translatable column => value
-     *        (columns: label, placeholder, element_description, default_value, text, submit_button_label, next_button_label, previous_button_label)
+     *        (columns: label, group_label, placeholder, element_description, default_value, text, submit_button_label, next_button_label, previous_button_label)
      * @param array<string, array<string, string>> $options identifier => option value => translated label
      * @param array<string, array<int, string>> $messages identifier => error code => translated message
      * @param array<string, array<string, string>> $finishers "<identifier>" or "<identifier>#<index>" => column (subject, message) => value

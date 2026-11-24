@@ -62,7 +62,7 @@ return [
     'types' => [
         '0' => [
             'showitem' => '
-                --div--;' . $ll . 'element.tab.translation, label, placeholder, element_description, default_value, text,
+                --div--;' . $ll . 'element.tab.translation, label, group_label, placeholder, element_description, default_value, text,
                     submit_button_label, next_button_label, previous_button_label,
                 --div--;' . $ll . 'element.tab.technical, form_definition, parent, type, identifier, sorting, configuration, validators, variants,
                 --div--;core.form.tabs:language, sys_language_uid, l10n_parent, l10n_source, l10n_diffsource',
@@ -87,6 +87,7 @@ return [
             'config' => ['type' => 'input', 'size' => 30, 'readOnly' => true],
         ],
         'label' => $translatableText($ll . 'element.label', 2),
+        'group_label' => $translatableInput($ll . 'element.group_label') + ['displayCond' => 'FIELD:type:=:Checkbox'],
         'default_value' => $translatableText($ll . 'element.default_value', 2),
         'placeholder' => $translatableInput($ll . 'element.placeholder'),
         'element_description' => $translatableText($ll . 'element.element_description', 2),

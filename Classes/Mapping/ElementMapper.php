@@ -18,6 +18,7 @@ final class ElementMapper
     /** Columns that may be translated (overlaid in the frontend when not empty) */
     public const TRANSLATABLE_COLUMNS = [
         'label',
+        'group_label',
         'default_value',
         'placeholder',
         'element_description',
@@ -40,6 +41,7 @@ final class ElementMapper
             'identifier' => (string)($element['identifier'] ?? ''),
             'type' => (string)($element['type'] ?? ''),
             'label' => '',
+            'group_label' => '',
             'default_value' => '',
             'placeholder' => '',
             'element_description' => '',
@@ -81,6 +83,11 @@ final class ElementMapper
         if (is_string($properties['text'] ?? null)) {
             $row['text'] = $properties['text'];
             unset($properties['text']);
+        }
+        // group label of single checkboxes (title above the box, see sitepackage Checkbox partial)
+        if (is_string($properties['groupLabel'] ?? null)) {
+            $row['group_label'] = $properties['groupLabel'];
+            unset($properties['groupLabel']);
         }
         $options = [];
         if (is_array($properties['options'] ?? null)) {
@@ -163,6 +170,9 @@ final class ElementMapper
         }
         if ((string)($row['text'] ?? '') !== '') {
             $properties['text'] = (string)$row['text'];
+        }
+        if ((string)($row['group_label'] ?? '') !== '') {
+            $properties['groupLabel'] = (string)$row['group_label'];
         }
         if ($options !== []) {
             $map = [];

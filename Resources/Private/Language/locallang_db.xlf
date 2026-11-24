@@ -10,6 +10,7 @@
 			<trans-unit id="element.type"><source>Element type</source></trans-unit>
 			<trans-unit id="element.identifier"><source>Identifier</source></trans-unit>
 			<trans-unit id="element.label"><source>Label</source></trans-unit>
+			<trans-unit id="element.group_label"><source>Group label (title above a single checkbox)</source></trans-unit>
 			<trans-unit id="element.default_value"><source>Default value</source></trans-unit>
 			<trans-unit id="element.placeholder"><source>Placeholder</source></trans-unit>
 			<trans-unit id="element.element_description"><source>Description</source></trans-unit>

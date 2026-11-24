@@ -9,6 +9,7 @@ use BrainAppeal\FormStorage\Service\FormStructureCache;
 use BrainAppeal\FormStorage\Service\StorageSettings;
 use BrainAppeal\FormStorage\Translation\FormTranslator;
 use BrainAppeal\Powermail2form\Converter\ConversionContext;
+use BrainAppeal\Powermail2form\Converter\Field\CheckFieldConverter;
 use BrainAppeal\Powermail2form\Converter\MarkerReplacer;
 use BrainAppeal\Powermail2form\Converter\OptionsParser;
 use BrainAppeal\Powermail2form\Converter\ValidationConverter;
@@ -85,8 +86,9 @@ final readonly class PowermailTranslationListener
                     continue;
                 }
                 $defaultOptions = $optionsParser->parse($field->settings);
+                $elementType = self::findElementType($event->definition, $identifier);
                 foreach ($field->translations as $languageUid => $row) {
-                    $this->collectFieldTranslation($field, $identifier, $languageUid, $row, $defaultOptions, $optionsParser, $add);
+                    $this->collectFieldTranslation($field, $identifier, $elementType, $languageUid, $row, $defaultOptions, $optionsParser, $add);
                 }
             }
         }
@@ -120,14 +122,17 @@ final readonly class PowermailTranslationListener
      * @param list<array{label: string, value: string, selected: bool, explicitValue: bool}> $defaultOptions
      * @param callable(int, string, string, string|int, string): void $add
      */
-    private function collectFieldTranslation(PowermailField $field, string $identifier, int $languageUid, array $row, array $defaultOptions, OptionsParser $optionsParser, callable $add): void
+    private function collectFieldTranslation(PowermailField $field, string $identifier, ?string $elementType, int $languageUid, array $row, array $defaultOptions, OptionsParser $optionsParser, callable $add): void
     {
         $translatedOptions = $optionsParser->parse((string)($row['settings'] ?? ''));
 
-        if ($field->type === 'check' && count($defaultOptions) <= 1) {
-            // single checkbox: the option text is the label
+        if ($elementType === 'Checkbox') {
+            // single checkbox: the option text is the label, the field title the group label (if shown)
             $label = $translatedOptions[0]['label'] ?? (string)($row['title'] ?? '');
             $add($languageUid, 'elements', $identifier, 'label', $label);
+            if (CheckFieldConverter::hasDistinctTitle($field, $defaultOptions[0]['label'] ?? '')) {
+                $add($languageUid, 'elements', $identifier, 'group_label', (string)($row['title'] ?? ''));
+            }
         } else {
             $add($languageUid, 'elements', $identifier, 'label', (string)($row['title'] ?? ''));
             // options are matched by explicit value first, otherwise by position; options without
@@ -164,6 +169,28 @@ final readonly class PowermailTranslationListener
                 $add($languageUid, 'messages', $identifier, $code, $mandatoryText);
             }
         }
+    }
+
+    /**
+     * Type of the element with the given identifier in the converted definition (renderables are nested).
+     *
+     * @param array<string, mixed> $definition
+     */
+    private static function findElementType(array $definition, string $identifier): ?string
+    {
+        foreach ($definition['renderables'] ?? [] as $renderable) {
+            if (!is_array($renderable)) {
+                continue;
+            }
+            if (($renderable['identifier'] ?? null) === $identifier) {
+                return (string)($renderable['type'] ?? '');
+            }
+            $type = self::findElementType($renderable, $identifier);
+            if ($type !== null) {
+                return $type;
+            }
+        }
+        return null;
     }
 
     /**

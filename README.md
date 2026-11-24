@@ -6,7 +6,7 @@ with structured, translatable records:
 | Table | Content |
 | --- | --- |
 | `form_definition` (core) | head record: identifier, label, permissions, references (unchanged) |
-| `tx_formstorage_element` | one row per element incl. the form itself (type `Form`) and pages: identifier, type, label, default value, placeholder, description, static text, button labels; everything else as JSON (`configuration`, `validators`, `variants`) |
+| `tx_formstorage_element` | one row per element incl. the form itself (type `Form`) and pages: identifier, type, label, group label (`properties.groupLabel`, title above a single checkbox), default value, placeholder, description, static text, button labels; everything else as JSON (`configuration`, `validators`, `variants`) |
 | `tx_formstorage_option` | options of select, radio and checkbox elements (value, label) |
 | `tx_formstorage_message` | custom validation error messages (code, message) |
 | `tx_formstorage_finisher` | finishers (identifier, subject, message, remaining options as JSON) |
