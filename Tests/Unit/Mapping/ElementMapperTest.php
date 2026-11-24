@@ -173,7 +173,7 @@ final class ElementMapperTest extends TestCase
             'prototypeName' => 'standard',
             'renderingOptions' => ['submitButtonLabel' => 'Absenden', 'honeypot' => ['enable' => true], 'cssClass' => 'nolabel', 'fluidAdditionalAttributes' => ['autocomplete' => 'off']],
             'renderables' => [
-                ['identifier' => 'page-1', 'type' => 'Page', 'label' => 'Seite 1', 'properties' => ['cssClass' => 'nolabel'], 'renderingOptions' => ['nextButtonLabel' => 'Weiter', 'previousButtonLabel' => 'Zurück'], 'renderables' => [
+                ['identifier' => 'page-1', 'type' => 'Page', 'label' => 'Seite 1', 'renderingOptions' => ['nextButtonLabel' => 'Weiter', 'previousButtonLabel' => 'Zurück', 'cssClass' => 'nolabel'], 'renderables' => [
                     ['identifier' => 'name', 'type' => 'Text', 'label' => 'Name'],
                 ]],
                 ['identifier' => 'summarypage', 'type' => 'SummaryPage', 'label' => 'Zusammenfassung'],
@@ -200,6 +200,19 @@ final class ElementMapperTest extends TestCase
         $rebuiltSummary = $mapper->toArray($mapper->toRow($mapped['children'][1])['row'], [], [], []);
         self::assertEquals($mapped['children'][1], $rebuiltSummary);
         self::assertArrayNotHasKey('renderables', $rebuiltSummary);
+    }
+
+    public function testPageCssClassIsARenderingOptionButFieldsetCssClassAProperty(): void
+    {
+        $mapper = new ElementMapper();
+
+        $page = $mapper->toRow(['identifier' => 'p', 'type' => 'Page'])['row'];
+        $page['css_class'] = 'nolabel';
+        self::assertSame(['identifier' => 'p', 'type' => 'Page', 'renderingOptions' => ['cssClass' => 'nolabel'], 'renderables' => []], $mapper->toArray($page, [], [], []));
+
+        $fieldset = $mapper->toRow(['identifier' => 'f', 'type' => 'Fieldset'])['row'];
+        $fieldset['css_class'] = 'nolabel';
+        self::assertSame(['identifier' => 'f', 'type' => 'Fieldset', 'properties' => ['cssClass' => 'nolabel'], 'renderables' => []], $mapper->toArray($fieldset, [], [], []));
     }
 
     public function testEmptyFieldsetStillHasRenderables(): void

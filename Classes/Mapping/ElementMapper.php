@@ -11,7 +11,7 @@ namespace BrainAppeal\FormStorage\Mapping;
  *
  * Dedicated non-text columns (the former powermail field settings):
  * - css_class: additional CSS classes of the element wrapper ("properties.cssClass",
- *   "renderingOptions.cssClass" for the form itself; rendered by the sitepackage templates)
+ *   "renderingOptions.cssClass" for the form itself and pages; rendered by the sitepackage templates)
  * - mandatory: NotEmpty validator + "required" attribute (removed from the JSON columns)
  * - autocomplete_*: parts of "fluidAdditionalAttributes.autocomplete" (see AutocompleteAttribute)
  */
@@ -38,6 +38,12 @@ final class ElementMapper
 
     /** Element types that always carry a "renderables" key (even when empty) */
     private const COMPOSITE_TYPES = ['Form', 'Page', 'Fieldset', 'GridRow', 'GridColumn'];
+
+    /**
+     * Types without "properties": the form root (FormDefinition) and pages (Page/SummaryPage extend
+     * AbstractSection, not Section) only know "renderingOptions"; "properties" would be dropped silently.
+     */
+    private const RENDERING_OPTION_TYPES = ['Form', 'Page', 'SummaryPage'];
 
     /**
      * @param array<string, mixed> $element
@@ -124,8 +130,8 @@ final class ElementMapper
             }
         }
 
-        // the form root has no "properties"; its attributes live in "renderingOptions"
-        $bag = $this->isRoot($type) ? $renderingOptions : $properties;
+        // the form root and pages have no "properties"; their attributes live in "renderingOptions"
+        $bag = $this->usesRenderingOptions($type) ? $renderingOptions : $properties;
         if (is_string($bag['fluidAdditionalAttributes']['placeholder'] ?? null)) {
             $row['placeholder'] = $bag['fluidAdditionalAttributes']['placeholder'];
             unset($bag['fluidAdditionalAttributes']['placeholder']);
@@ -151,7 +157,7 @@ final class ElementMapper
         if (($bag['fluidAdditionalAttributes'] ?? null) === []) {
             unset($bag['fluidAdditionalAttributes']);
         }
-        if ($this->isRoot($type)) {
+        if ($this->usesRenderingOptions($type)) {
             $renderingOptions = $bag;
         } else {
             $properties = $bag;
@@ -242,7 +248,7 @@ final class ElementMapper
         }
 
         $mandatory = (int)($row['mandatory'] ?? 0) === 1;
-        $bag = $this->isRoot($type) ? $renderingOptions : $properties;
+        $bag = $this->usesRenderingOptions($type) ? $renderingOptions : $properties;
         if ((string)($row['placeholder'] ?? '') !== '') {
             $bag['fluidAdditionalAttributes']['placeholder'] = (string)$row['placeholder'];
         }
@@ -261,7 +267,7 @@ final class ElementMapper
         if (trim((string)($row['css_class'] ?? '')) !== '') {
             $bag['cssClass'] = trim((string)$row['css_class']);
         }
-        if ($this->isRoot($type)) {
+        if ($this->usesRenderingOptions($type)) {
             $renderingOptions = $bag;
         } else {
             $properties = $bag;
@@ -293,12 +299,12 @@ final class ElementMapper
     }
 
     /**
-     * The form root (type Form) is no form element: it has no "properties", its attributes
+     * Form root and pages are no form elements: they have no "properties", their attributes
      * (fluidAdditionalAttributes, cssClass) are rendering options.
      */
-    private function isRoot(string $type): bool
+    private function usesRenderingOptions(string $type): bool
     {
-        return $type === 'Form';
+        return in_array($type, self::RENDERING_OPTION_TYPES, true);
     }
 
     private function encode(mixed $value): string

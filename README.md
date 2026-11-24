@@ -28,8 +28,8 @@ the JSON columns never contain these values:
 | Column | Definition | Notes |
 | --- | --- | --- |
 | `mandatory` | `validators[]: NotEmpty` + `properties.fluidAdditionalAttributes.required` | same as "Required field" in the form editor; unchecking removes both |
-| `css_class` | `properties.cssClass` (form root: `renderingOptions.cssClass`) | *additional* classes of the element wrapper, rendered by the sitepackage templates next to the default classes (`containerClassAttribute` etc.) of the element type; `nolabel` on a page hides its title (powermail behaviour) |
-| `autocomplete_token`, `autocomplete_section`, `autocomplete_type`, `autocomplete_purpose` | `properties.fluidAdditionalAttributes.autocomplete` (form root: `renderingOptions.fluidAdditionalAttributes.autocomplete`) | composed as `section-<section> <type> <purpose> <token>`, parts not allowed for the token are dropped (`BrainAppeal\FormStorage\Mapping\AutocompleteAttribute`); values that are not in this canonical form (e.g. `username webauthn`) stay in the JSON column |
+| `css_class` | `properties.cssClass` (form root and pages: `renderingOptions.cssClass`, they have no properties) | *additional* classes of the element wrapper, rendered by the sitepackage templates next to the default classes (`containerClassAttribute` etc.) of the element type; `nolabel` on a page hides its title (powermail behaviour) |
+| `autocomplete_token`, `autocomplete_section`, `autocomplete_type`, `autocomplete_purpose` | `properties.fluidAdditionalAttributes.autocomplete` (form root and pages: `renderingOptions.fluidAdditionalAttributes.autocomplete`) | composed as `section-<section> <type> <purpose> <token>`, parts not allowed for the token are dropped (`BrainAppeal\FormStorage\Mapping\AutocompleteAttribute`); values that are not in this canonical form (e.g. `username webauthn`) stay in the JSON column |
 
 Records written before these columns existed still carry the values in the JSON columns; the
 frontend keeps working, but the checkbox/fields in the backend are empty until the form is saved
