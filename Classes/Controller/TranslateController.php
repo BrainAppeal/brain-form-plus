@@ -52,7 +52,7 @@ final readonly class TranslateController
         $params = $request->getQueryParams();
         $formUid = (int)($params['form'] ?? 0);
         $languageUid = (int)($params['language'] ?? 0);
-        $returnUrl = GeneralUtility::sanitizeLocalUrl((string)($params['returnUrl'] ?? ''));
+        $returnUrl = GeneralUtility::sanitizeLocalUrl((string)($params['returnUrl'] ?? ''), $request);
         if ($returnUrl === '') {
             $returnUrl = $formUid > 0
                 ? (string)$this->uriBuilder->buildUriFromRoute('form_editor', ['formPersistenceIdentifier' => (string)$formUid])
@@ -86,7 +86,7 @@ final readonly class TranslateController
                 continue;
             }
             $edit[$table][implode(',', $uids)] = 'edit';
-            $columnsOnly[$table] = implode(',', self::COLUMNS[$table]);
+            $columnsOnly[$table] = self::COLUMNS[$table];
         }
         $editUrl = $this->uriBuilder->buildUriFromRoute('record_edit', [
             'edit' => $edit,

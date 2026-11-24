@@ -20,7 +20,6 @@ return [
         'rootLevel' => -1,
         'security' => ['ignoreRootLevelRestriction' => true],
         'versioningWS' => false,
-        'searchFields' => 'value,label',
         'typeicon_classes' => ['default' => 'form-single-select'],
     ],
     'types' => [
@@ -42,7 +41,7 @@ return [
             ],
         ],
         'sorting' => [
-            'label' => 'Sorting',
+            'label' => $ll . 'sorting',
             'l10n_mode' => 'exclude',
             'config' => ['type' => 'number', 'readOnly' => true, 'default' => 0],
         ],

@@ -4,6 +4,7 @@
 		<header/>
 		<body>
 			<trans-unit id="element"><source>Form element</source></trans-unit>
+			<trans-unit id="sorting"><source>Sorting</source></trans-unit>
 			<trans-unit id="element.form_definition"><source>Form definition</source></trans-unit>
 			<trans-unit id="element.parent"><source>Parent element</source></trans-unit>
 			<trans-unit id="element.type"><source>Element type</source></trans-unit>

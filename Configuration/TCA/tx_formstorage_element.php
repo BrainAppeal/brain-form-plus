@@ -19,6 +19,7 @@ $json = static fn(string $label): array => [
     'config' => [
         'type' => 'json',
         'readOnly' => true,
+        'searchable' => false,
     ],
 ];
 $translatableInput = static fn(string $label): array => [
@@ -56,7 +57,6 @@ return [
         'security' => ['ignoreRootLevelRestriction' => true],
         'versioningWS' => false,
         'hideTable' => false,
-        'searchFields' => 'identifier,label',
         'typeicon_classes' => ['default' => 'content-form'],
     ],
     'types' => [
@@ -72,14 +72,14 @@ return [
         'form_definition' => $relation($ll . 'element.form_definition', 'form_definition'),
         'parent' => $relation($ll . 'element.parent', 'tx_formstorage_element'),
         'sorting' => [
-            'label' => 'Sorting',
+            'label' => $ll . 'sorting',
             'l10n_mode' => 'exclude',
             'config' => ['type' => 'number', 'readOnly' => true, 'default' => 0],
         ],
         'type' => [
             'label' => $ll . 'element.type',
             'l10n_mode' => 'exclude',
-            'config' => ['type' => 'input', 'size' => 30, 'readOnly' => true],
+            'config' => ['type' => 'input', 'size' => 30, 'readOnly' => true, 'searchable' => false],
         ],
         'identifier' => [
             'label' => $ll . 'element.identifier',

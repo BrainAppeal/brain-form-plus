@@ -33,7 +33,11 @@
   },
   "extra": {
     "typo3/cms": {
-      "extension-key": "brain_form_storage"
+      "extension-key": "brain_form_storage",
+      "version": "1.0.0-beta1",
+      "Package": {
+        "providesPackages": {}
+      }
     }
   }
 }

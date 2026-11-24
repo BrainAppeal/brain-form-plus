@@ -16,6 +16,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use TYPO3\CMS\Core\Core\Bootstrap;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
+use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Http\NormalizedParams;
 use TYPO3\CMS\Core\Http\ServerRequest;
@@ -67,7 +68,7 @@ final class ConvertCommand extends Command
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable(FormDefinitionRepository::TABLE_NAME);
         $queryBuilder->select('uid', 'identifier', 'label', 'configuration')->from(FormDefinitionRepository::TABLE_NAME)->orderBy('uid');
         if ($uids !== []) {
-            $queryBuilder->where($queryBuilder->expr()->in('uid', $uids));
+            $queryBuilder->where($queryBuilder->expr()->in('uid', $queryBuilder->createNamedParameter($uids, Connection::PARAM_INT_ARRAY)));
         }
         $rows = $queryBuilder->executeQuery()->fetchAllAssociative();
 

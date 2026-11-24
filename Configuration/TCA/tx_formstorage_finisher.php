@@ -19,7 +19,6 @@ return [
         'rootLevel' => -1,
         'security' => ['ignoreRootLevelRestriction' => true],
         'versioningWS' => false,
-        'searchFields' => 'identifier,subject',
         'typeicon_classes' => ['default' => 'form-finisher'],
     ],
     'types' => [
@@ -41,7 +40,7 @@ return [
             ],
         ],
         'sorting' => [
-            'label' => 'Sorting',
+            'label' => $ll . 'sorting',
             'l10n_mode' => 'exclude',
             'config' => ['type' => 'number', 'readOnly' => true, 'default' => 0],
         ],
@@ -70,7 +69,7 @@ return [
         'options' => [
             'label' => $ll . 'finisher.options',
             'l10n_mode' => 'exclude',
-            'config' => ['type' => 'json', 'readOnly' => true],
+            'config' => ['type' => 'json', 'readOnly' => true, 'searchable' => false],
         ],
     ],
 ];

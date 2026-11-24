@@ -7,6 +7,10 @@
 				<source>Form element</source>
 				<target>Formularelement</target>
 			</trans-unit>
+			<trans-unit id="sorting">
+				<source>Sorting</source>
+				<target>Sortierung</target>
+			</trans-unit>
 			<trans-unit id="element.form_definition">
 				<source>Form definition</source>
 				<target>Formulardefinition</target>
