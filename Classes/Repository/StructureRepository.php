@@ -205,6 +205,39 @@ final readonly class StructureRepository
     }
 
     /**
+     * form_definition uid of a structured record; null for translations, unknown records and
+     * records of unknown tables. Deleted records are resolved as well (needed after cmdmap deletes).
+     */
+    public function findFormUidOfDefaultRecord(string $table, int $uid): ?int
+    {
+        if (!in_array($table, self::TABLES, true)) {
+            return null;
+        }
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
+        $queryBuilder->getRestrictions()->removeAll();
+        if ($table === ElementMapper::TABLE_OPTION || $table === ElementMapper::TABLE_MESSAGE) {
+            $row = $queryBuilder
+                ->select('e.form_definition', 'r.sys_language_uid')
+                ->from($table, 'r')
+                ->join('r', ElementMapper::TABLE, 'e', $queryBuilder->expr()->eq('e.uid', $queryBuilder->quoteIdentifier('r.element')))
+                ->where($queryBuilder->expr()->eq('r.uid', $queryBuilder->createNamedParameter($uid, ParameterType::INTEGER)))
+                ->executeQuery()
+                ->fetchAssociative();
+        } else {
+            $row = $queryBuilder
+                ->select('form_definition', 'sys_language_uid')
+                ->from($table)
+                ->where($queryBuilder->expr()->eq('uid', $queryBuilder->createNamedParameter($uid, ParameterType::INTEGER)))
+                ->executeQuery()
+                ->fetchAssociative();
+        }
+        if ($row === false || (int)$row['sys_language_uid'] !== 0 || (int)$row['form_definition'] === 0) {
+            return null;
+        }
+        return (int)$row['form_definition'];
+    }
+
+    /**
      * All uids (default language only, translations are removed by DataHandler) belonging to a form, per table.
      *
      * @return array<string, list<int>>

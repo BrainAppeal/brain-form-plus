@@ -45,7 +45,7 @@ final class ConvertCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setHelp('Without --to-json every form_definition record whose definition still lives in the JSON column is converted to structured records. With --to-json the structured records are written back into the JSON column and removed (e.g. before uninstalling this extension). With --resave the structured records of every form are read and written again, which moves values into columns added later (e.g. mandatory, css_class, autocomplete_*).')
+            ->setHelp('Without --to-json every form_definition record whose definition still lives in the JSON column is converted to structured records (the JSON column keeps the complete definition as a copy). With --to-json the structured records are removed after the JSON column has been refreshed (e.g. before uninstalling this extension). With --resave the structured records of every form are read and written again, which moves values into columns added later (e.g. mandatory, css_class, autocomplete_*) and refreshes the JSON copy.')
             ->addOption('uid', 'u', InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Only convert these form_definition uids')
             ->addOption('to-json', null, InputOption::VALUE_NONE, 'Reverse direction: structured records => JSON column')
             ->addOption('resave', null, InputOption::VALUE_NONE, 'Normalize existing structured records (read and write them again)')
@@ -130,12 +130,8 @@ final class ConvertCommand extends Command
                 $definition['label'] = (string)($definition['label'] ?? $row['label']);
                 $io->writeln(sprintf(' %s #%d %s => structured (%d top level elements, %d finishers)', $dryRun ? '○' : '✓', $uid, $row['identifier'], count($definition['renderables'] ?? []), count($definition['finishers'] ?? [])));
                 if (!$dryRun) {
+                    // the JSON column keeps the definition; the DataHandler hook rewrites it in normalized form
                     $this->writer->write($uid, $definition, $this->settings->resolveStoragePid($uid));
-                    $formData = FormData::fromArray($definition);
-                    $head = new FormData($formData->identifier, $formData->type, $formData->name, $formData->prototypeName, [], [], [], []);
-                    if (!$this->formDefinitionRepository->update($uid, $head)) {
-                        throw new \RuntimeException('form_definition could not be updated');
-                    }
                     $this->cache->flushForm($uid);
                 }
                 $converted++;

@@ -23,6 +23,8 @@ use TYPO3\CMS\Form\Storage\StorageAdapterInterface;
  * Decorates the EXT:form DatabaseStorageAdapter: the form_definition record stays the head
  * record (identifier, label, permissions, references, form manager listing), while elements,
  * options, validation messages and finishers are stored as structured, translatable records.
+ * form_definition.configuration keeps a complete copy of the default language definition
+ * (written here and by the DataHandler hook), so the core storage alone can still render the forms.
  *
  * Forms that still carry their complete definition in form_definition.configuration (legacy
  * JSON storage) are read from there until they are saved or converted (form-storage:convert).
@@ -102,17 +104,8 @@ final readonly class StructuredDatabaseStorageAdapter implements StorageAdapterI
 
     public function write(FormIdentifier $identifier, FormData $data, ?StorageContext $context = null): FormIdentifier
     {
-        $head = new FormData(
-            identifier: $data->identifier,
-            type: $data->type,
-            name: $data->name,
-            prototypeName: $data->prototypeName,
-            renderingOptions: [],
-            finishers: [],
-            renderables: [],
-            variants: [],
-        );
-        $saved = $this->inner->write($identifier, $head, $context);
+        // the complete definition goes into the JSON column as well (copy, the structured rows are the source)
+        $saved = $this->inner->write($identifier, $data, $context);
         $formUid = $this->extractUid($saved);
 
         try {

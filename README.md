@@ -1,11 +1,11 @@
 # brain_form_storage – structured form storage for EXT:form
 
-Replaces the JSON blob of the TYPO3 EXT:form database storage (`form_definition.configuration`)
-with structured, translatable records:
+Stores TYPO3 EXT:form database definitions as structured, translatable records instead of the
+JSON blob in `form_definition.configuration`:
 
 | Table | Content |
 | --- | --- |
-| `form_definition` (core) | head record: identifier, label, permissions, references (unchanged) |
+| `form_definition` (core) | head record: identifier, label, permissions, references (unchanged); `configuration` keeps a complete copy of the default language definition |
 | `tx_formstorage_element` | one row per element incl. the form itself (type `Form`) and pages: identifier, type, label, group label (`properties.groupLabel`, title above a single checkbox), default value, placeholder, description, static text, button labels, mandatory flag, CSS classes, autocomplete attribute (see below); everything else as JSON (`configuration`, `validators`, `variants`) |
 | `tx_formstorage_option` | options of select, radio and checkbox elements (value, label) |
 | `tx_formstorage_message` | custom validation error messages (code, message) |
@@ -44,20 +44,24 @@ vendor/bin/typo3 form-storage:convert --resave
 * `StructuredDatabaseStorageAdapter` decorates the core `DatabaseStorageAdapter`
   (`TYPO3\CMS\Form\Storage\DatabaseStorageAdapter`). Form manager, form editor, plugin
   FlexForm, reference index and permissions keep working unchanged because the
-  `form_definition` head record stays in place; only `configuration` becomes a slim stub.
+  `form_definition` head record stays in place.
+* `form_definition.configuration` is a **copy** of the structured records (default language):
+  the form editor writes it on save, the DataHandler hook rewrites it once per DataHandler run
+  after records were changed in the list module or by the translate dialog (`JsonMirror`).
+  Reads always prefer the structured records; the JSON is only used for forms without
+  structured records (see below) and keeps the forms working when this extension is removed.
 * Saving in the form editor synchronises the structured rows via DataHandler. Elements are
   matched by identifier, options by value, messages by code and finishers by identifier and
   position, so translations of unchanged records survive edits.
 * Frontend reads are cached (`brain_form_storage` cache, flushed on every change of the
   structured records and on "flush all caches").
-* Forms that still carry their full definition in the JSON column (created before this
-  extension was installed) are served from the JSON until they are saved in the editor or
-  converted:
+* Forms without structured records (created before this extension was installed) are served
+  from the JSON column until they are saved in the editor or converted:
 
 ```bash
 # JSON blob => structured records (all forms or --uid=…), --dry-run shows what would happen
 vendor/bin/typo3 form-storage:convert
-# structured records => JSON blob, e.g. before uninstalling this extension
+# refresh the JSON copy and remove the structured records, e.g. before uninstalling this extension
 vendor/bin/typo3 form-storage:convert --to-json
 ```
 
@@ -113,8 +117,9 @@ new form (`PowermailTranslationListener` listening to `AfterFormMigratedEvent`).
   deletes them together with the default record).
 * Non-string default values (e.g. multi select defaults) and all other structural properties
   are not translatable; they live in the JSON columns.
-* Uninstalling the extension without `form-storage:convert --to-json` leaves the
-  `form_definition` records without elements.
+* After uninstalling the extension the forms run from the JSON copy in the default language;
+  the record based translations are no longer applied (`form-storage:convert --to-json`
+  removes the orphaned records beforehand).
 
 ## Development
 
