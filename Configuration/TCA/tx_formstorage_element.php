@@ -38,6 +38,18 @@ $translatableText = static fn(string $label, int $rows = 3): array => [
         'behaviour' => ['allowLanguageSynchronization' => true],
     ],
 ];
+// element types rendering a single form control that may carry an "autocomplete" attribute
+$autocompleteTypes = 'Text,Textarea,Email,Telephone,Url,Number,Password,AdvancedPassword,Date,DatePicker,SingleSelect,MultiSelect,CountrySelect,Hidden';
+$autocompleteSelect = static fn(string $label, array $items): array => [
+    'label' => $ll . $label,
+    'l10n_mode' => 'exclude',
+    'config' => [
+        'type' => 'select',
+        'renderType' => 'selectSingle',
+        'items' => $items,
+        'default' => '',
+    ],
+];
 
 return [
     'ctrl' => [
@@ -64,8 +76,16 @@ return [
             'showitem' => '
                 --div--;' . $ll . 'element.tab.translation, label, group_label, placeholder, element_description, default_value, text,
                     submit_button_label, next_button_label, previous_button_label,
+                --div--;' . $ll . 'element.tab.settings, mandatory, css_class, --palette--;;autocomplete,
                 --div--;' . $ll . 'element.tab.technical, form_definition, parent, type, identifier, sorting, configuration, validators, variants,
                 --div--;core.form.tabs:language, sys_language_uid, l10n_parent, l10n_source, l10n_diffsource',
+        ],
+    ],
+    'palettes' => [
+        'autocomplete' => [
+            'label' => $ll . 'element.palette.autocomplete',
+            'description' => $ll . 'element.palette.autocomplete.description',
+            'showitem' => 'autocomplete_token, autocomplete_purpose, --linebreak--, autocomplete_section, autocomplete_type',
         ],
     ],
     'columns' => [
@@ -95,6 +115,95 @@ return [
         'submit_button_label' => $translatableInput($ll . 'element.submit_button_label') + ['displayCond' => 'FIELD:type:=:Form'],
         'next_button_label' => $translatableInput($ll . 'element.next_button_label') + ['displayCond' => 'FIELD:type:IN:Page,SummaryPage'],
         'previous_button_label' => $translatableInput($ll . 'element.previous_button_label') + ['displayCond' => 'FIELD:type:IN:Page,SummaryPage'],
+        'mandatory' => [
+            'label' => $ll . 'element.mandatory',
+            'description' => $ll . 'element.mandatory.description',
+            'l10n_mode' => 'exclude',
+            'displayCond' => 'FIELD:type:!IN:Form,Page,SummaryPage,Fieldset,GridRow,GridColumn,StaticText,ContentElement,Honeypot,Hidden',
+            'config' => [
+                'type' => 'check',
+                'renderType' => 'checkboxToggle',
+                'default' => 0,
+            ],
+        ],
+        'css_class' => [
+            'label' => $ll . 'element.css_class',
+            'description' => $ll . 'element.css_class.description',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'input',
+                'size' => 50,
+                'max' => 255,
+                'eval' => 'trim',
+                'searchable' => false,
+            ],
+        ],
+        'autocomplete_token' => [
+            'label' => $ll . 'element.autocomplete_token',
+            'l10n_mode' => 'exclude',
+            'displayCond' => 'FIELD:type:IN:Form,' . $autocompleteTypes,
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'items' => [['label' => $ll . 'autocomplete.token.none', 'value' => '']],
+                'itemsProcFunc' => \BrainAppeal\FormStorage\Tca\AutocompleteTokenItems::class . '->items',
+                'itemGroups' => [
+                    'general' => $ll . 'autocomplete.group.general',
+                    'name' => $ll . 'autocomplete.group.name',
+                    'contact' => $ll . 'autocomplete.group.contact',
+                    'address' => $ll . 'autocomplete.group.address',
+                    'tel' => $ll . 'autocomplete.group.tel',
+                    'user' => $ll . 'autocomplete.group.user',
+                    'bday' => $ll . 'autocomplete.group.bday',
+                    'cc' => $ll . 'autocomplete.group.cc',
+                    'other' => $ll . 'autocomplete.group.other',
+                ],
+                'default' => '',
+            ],
+        ],
+        'autocomplete_purpose' => $autocompleteSelect('element.autocomplete_purpose', [
+            ['label' => '', 'value' => ''],
+            ['label' => $ll . 'autocomplete.purpose.home', 'value' => 'home'],
+            ['label' => $ll . 'autocomplete.purpose.work', 'value' => 'work'],
+            ['label' => $ll . 'autocomplete.purpose.mobile', 'value' => 'mobile'],
+            ['label' => $ll . 'autocomplete.purpose.fax', 'value' => 'fax'],
+            ['label' => $ll . 'autocomplete.purpose.pager', 'value' => 'pager'],
+        ]) + ['displayCond' => [
+            'AND' => [
+                'FIELD:type:IN:' . $autocompleteTypes,
+                'FIELD:autocomplete_token:IN:' . implode(',', \BrainAppeal\FormStorage\Mapping\AutocompleteAttribute::TOKENS_WITH_PURPOSE),
+            ],
+        ]],
+        'autocomplete_section' => [
+            'label' => $ll . 'element.autocomplete_section',
+            'description' => $ll . 'element.autocomplete_section.description',
+            'l10n_mode' => 'exclude',
+            'displayCond' => [
+                'AND' => [
+                    'FIELD:type:IN:' . $autocompleteTypes,
+                    'FIELD:autocomplete_token:REQ:true',
+                    'FIELD:autocomplete_token:!IN:on,off,' . implode(',', \BrainAppeal\FormStorage\Mapping\AutocompleteAttribute::TOKENS_WITHOUT_SECTION),
+                ],
+            ],
+            'config' => [
+                'type' => 'input',
+                'size' => 30,
+                'max' => 100,
+                'eval' => 'trim,alphanum_x',
+                'searchable' => false,
+            ],
+        ],
+        'autocomplete_type' => $autocompleteSelect('element.autocomplete_type', [
+            ['label' => '', 'value' => ''],
+            ['label' => $ll . 'autocomplete.type.billing', 'value' => 'billing'],
+            ['label' => $ll . 'autocomplete.type.shipping', 'value' => 'shipping'],
+        ]) + ['displayCond' => [
+            'AND' => [
+                'FIELD:type:IN:' . $autocompleteTypes,
+                'FIELD:autocomplete_token:REQ:true',
+                'FIELD:autocomplete_token:!IN:on,off,' . implode(',', \BrainAppeal\FormStorage\Mapping\AutocompleteAttribute::TOKENS_WITHOUT_TYPE),
+            ],
+        ]],
         'configuration' => $json($ll . 'element.configuration'),
         'validators' => $json($ll . 'element.validators'),
         'variants' => $json($ll . 'element.variants'),

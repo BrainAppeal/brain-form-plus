@@ -8,6 +8,12 @@ namespace BrainAppeal\FormStorage\Mapping;
  * Maps one EXT:form element array (as used in form definitions) to a tx_formstorage_element
  * row plus option and message rows, and back. Everything that has no dedicated column is kept
  * in the "configuration" JSON column so that the round trip is lossless.
+ *
+ * Dedicated non-text columns (the former powermail field settings):
+ * - css_class: additional CSS classes of the element wrapper ("properties.cssClass",
+ *   "renderingOptions.cssClass" for the form itself; rendered by the sitepackage templates)
+ * - mandatory: NotEmpty validator + "required" attribute (removed from the JSON columns)
+ * - autocomplete_*: parts of "fluidAdditionalAttributes.autocomplete" (see AutocompleteAttribute)
  */
 final class ElementMapper
 {
@@ -28,18 +34,21 @@ final class ElementMapper
         'previous_button_label',
     ];
 
+    public const NOT_EMPTY_VALIDATOR = 'NotEmpty';
+
     /** Element types that always carry a "renderables" key (even when empty) */
     private const COMPOSITE_TYPES = ['Form', 'Page', 'Fieldset', 'GridRow', 'GridColumn'];
 
     /**
      * @param array<string, mixed> $element
-     * @return array{row: array<string, string>, options: list<array{value: string, label: string}>, messages: list<array{code: int, message: string}>, children: list<array<string, mixed>>}
+     * @return array{row: array{identifier: string, type: string, label: string, group_label: string, default_value: string, placeholder: string, element_description: string, text: string, submit_button_label: string, next_button_label: string, previous_button_label: string, css_class: string, mandatory: int, autocomplete_token: string, autocomplete_section: string, autocomplete_type: string, autocomplete_purpose: string, validators: string, variants: string, configuration: string}, options: list<array{value: string, label: string}>, messages: list<array{code: int, message: string}>, children: list<array<string, mixed>>}
      */
     public function toRow(array $element): array
     {
+        $type = (string)($element['type'] ?? '');
         $row = [
             'identifier' => (string)($element['identifier'] ?? ''),
-            'type' => (string)($element['type'] ?? ''),
+            'type' => $type,
             'label' => '',
             'group_label' => '',
             'default_value' => '',
@@ -49,6 +58,12 @@ final class ElementMapper
             'submit_button_label' => '',
             'next_button_label' => '',
             'previous_button_label' => '',
+            'css_class' => '',
+            'mandatory' => 0,
+            'autocomplete_token' => '',
+            'autocomplete_section' => '',
+            'autocomplete_type' => '',
+            'autocomplete_purpose' => '',
             'validators' => '[]',
             'variants' => '[]',
             'configuration' => '{}',
@@ -68,14 +83,9 @@ final class ElementMapper
         }
 
         $properties = is_array($rest['properties'] ?? null) ? $rest['properties'] : [];
-        unset($rest['properties']);
-        if (is_string($properties['fluidAdditionalAttributes']['placeholder'] ?? null)) {
-            $row['placeholder'] = $properties['fluidAdditionalAttributes']['placeholder'];
-            unset($properties['fluidAdditionalAttributes']['placeholder']);
-            if ($properties['fluidAdditionalAttributes'] === []) {
-                unset($properties['fluidAdditionalAttributes']);
-            }
-        }
+        $renderingOptions = is_array($rest['renderingOptions'] ?? null) ? $rest['renderingOptions'] : [];
+        unset($rest['properties'], $rest['renderingOptions']);
+
         if (is_string($properties['elementDescription'] ?? null)) {
             $row['element_description'] = $properties['elementDescription'];
             unset($properties['elementDescription']);
@@ -106,24 +116,64 @@ final class ElementMapper
             }
             unset($properties['validationErrorMessages']);
         }
-        if ($properties !== []) {
-            $rest['properties'] = $properties;
-        }
 
-        $renderingOptions = is_array($rest['renderingOptions'] ?? null) ? $rest['renderingOptions'] : [];
-        unset($rest['renderingOptions']);
         foreach (['submitButtonLabel' => 'submit_button_label', 'nextButtonLabel' => 'next_button_label', 'previousButtonLabel' => 'previous_button_label'] as $key => $column) {
             if (is_string($renderingOptions[$key] ?? null)) {
                 $row[$column] = $renderingOptions[$key];
                 unset($renderingOptions[$key]);
             }
         }
+
+        // the form root has no "properties"; its attributes live in "renderingOptions"
+        $bag = $this->isRoot($type) ? $renderingOptions : $properties;
+        if (is_string($bag['fluidAdditionalAttributes']['placeholder'] ?? null)) {
+            $row['placeholder'] = $bag['fluidAdditionalAttributes']['placeholder'];
+            unset($bag['fluidAdditionalAttributes']['placeholder']);
+        }
+        if (is_string($bag['cssClass'] ?? null)) {
+            $row['css_class'] = trim($bag['cssClass']);
+            unset($bag['cssClass']);
+        }
+        if (($bag['fluidAdditionalAttributes']['required'] ?? null) === 'required') {
+            $row['mandatory'] = 1;
+            unset($bag['fluidAdditionalAttributes']['required']);
+        }
+        if (is_string($bag['fluidAdditionalAttributes']['autocomplete'] ?? null)) {
+            $autocomplete = AutocompleteAttribute::parse($bag['fluidAdditionalAttributes']['autocomplete']);
+            if ($autocomplete !== null) {
+                $row['autocomplete_token'] = $autocomplete['token'];
+                $row['autocomplete_section'] = $autocomplete['section'];
+                $row['autocomplete_type'] = $autocomplete['type'];
+                $row['autocomplete_purpose'] = $autocomplete['purpose'];
+                unset($bag['fluidAdditionalAttributes']['autocomplete']);
+            }
+        }
+        if (($bag['fluidAdditionalAttributes'] ?? null) === []) {
+            unset($bag['fluidAdditionalAttributes']);
+        }
+        if ($this->isRoot($type)) {
+            $renderingOptions = $bag;
+        } else {
+            $properties = $bag;
+        }
+
+        if ($properties !== []) {
+            $rest['properties'] = $properties;
+        }
         if ($renderingOptions !== []) {
             $rest['renderingOptions'] = $renderingOptions;
         }
 
         if (is_array($rest['validators'] ?? null)) {
-            $row['validators'] = $this->encode(array_values($rest['validators']));
+            $validators = array_values($rest['validators']);
+            $withoutNotEmpty = array_values(array_filter(
+                $validators,
+                static fn(mixed $validator): bool => !(is_array($validator) && ($validator['identifier'] ?? null) === self::NOT_EMPTY_VALIDATOR)
+            ));
+            if (count($withoutNotEmpty) !== count($validators)) {
+                $row['mandatory'] = 1;
+            }
+            $row['validators'] = $this->encode($withoutNotEmpty);
             unset($rest['validators']);
         }
         if (is_array($rest['variants'] ?? null)) {
@@ -162,9 +212,6 @@ final class ElementMapper
             $element[$key] = $value;
         }
 
-        if ((string)($row['placeholder'] ?? '') !== '') {
-            $properties['fluidAdditionalAttributes']['placeholder'] = (string)$row['placeholder'];
-        }
         if ((string)($row['element_description'] ?? '') !== '') {
             $properties['elementDescription'] = (string)$row['element_description'];
         }
@@ -187,20 +234,50 @@ final class ElementMapper
                 $messages
             );
         }
-        if ($properties !== []) {
-            $element['properties'] = $properties;
-        }
 
         foreach (['submitButtonLabel' => 'submit_button_label', 'nextButtonLabel' => 'next_button_label', 'previousButtonLabel' => 'previous_button_label'] as $key => $column) {
             if ((string)($row[$column] ?? '') !== '') {
                 $renderingOptions[$key] = (string)$row[$column];
             }
         }
+
+        $mandatory = (int)($row['mandatory'] ?? 0) === 1;
+        $bag = $this->isRoot($type) ? $renderingOptions : $properties;
+        if ((string)($row['placeholder'] ?? '') !== '') {
+            $bag['fluidAdditionalAttributes']['placeholder'] = (string)$row['placeholder'];
+        }
+        if ($mandatory) {
+            $bag['fluidAdditionalAttributes']['required'] = 'required';
+        }
+        $autocomplete = AutocompleteAttribute::compose(
+            (string)($row['autocomplete_token'] ?? ''),
+            (string)($row['autocomplete_section'] ?? ''),
+            (string)($row['autocomplete_type'] ?? ''),
+            (string)($row['autocomplete_purpose'] ?? '')
+        );
+        if ($autocomplete !== '') {
+            $bag['fluidAdditionalAttributes']['autocomplete'] = $autocomplete;
+        }
+        if (trim((string)($row['css_class'] ?? '')) !== '') {
+            $bag['cssClass'] = trim((string)$row['css_class']);
+        }
+        if ($this->isRoot($type)) {
+            $renderingOptions = $bag;
+        } else {
+            $properties = $bag;
+        }
+
+        if ($properties !== []) {
+            $element['properties'] = $properties;
+        }
         if ($renderingOptions !== []) {
             $element['renderingOptions'] = $renderingOptions;
         }
 
         $validators = $this->decode((string)($row['validators'] ?? ''), []);
+        if ($mandatory) {
+            array_unshift($validators, ['identifier' => self::NOT_EMPTY_VALIDATOR]);
+        }
         if ($validators !== []) {
             $element['validators'] = $validators;
         }
@@ -213,6 +290,15 @@ final class ElementMapper
         }
 
         return $element;
+    }
+
+    /**
+     * The form root (type Form) is no form element: it has no "properties", its attributes
+     * (fluidAdditionalAttributes, cssClass) are rendering options.
+     */
+    private function isRoot(string $type): bool
+    {
+        return $type === 'Form';
     }
 
     private function encode(mixed $value): string

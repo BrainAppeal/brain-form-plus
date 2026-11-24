@@ -45,9 +45,10 @@ final class ConvertCommand extends Command
     protected function configure(): void
     {
         $this
-            ->setHelp('Without --to-json every form_definition record whose definition still lives in the JSON column is converted to structured records. With --to-json the structured records are written back into the JSON column and removed (e.g. before uninstalling this extension).')
+            ->setHelp('Without --to-json every form_definition record whose definition still lives in the JSON column is converted to structured records. With --to-json the structured records are written back into the JSON column and removed (e.g. before uninstalling this extension). With --resave the structured records of every form are read and written again, which moves values into columns added later (e.g. mandatory, css_class, autocomplete_*).')
             ->addOption('uid', 'u', InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Only convert these form_definition uids')
             ->addOption('to-json', null, InputOption::VALUE_NONE, 'Reverse direction: structured records => JSON column')
+            ->addOption('resave', null, InputOption::VALUE_NONE, 'Normalize existing structured records (read and write them again)')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Only report what would be converted');
     }
 
@@ -63,7 +64,12 @@ final class ConvertCommand extends Command
 
         $uids = array_values(array_filter(array_map('intval', (array)$input->getOption('uid'))));
         $toJson = (bool)$input->getOption('to-json');
+        $resave = (bool)$input->getOption('resave');
         $dryRun = (bool)$input->getOption('dry-run');
+        if ($toJson && $resave) {
+            $io->error('--to-json and --resave exclude each other.');
+            return Command::INVALID;
+        }
 
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable(FormDefinitionRepository::TABLE_NAME);
         $queryBuilder->select('uid', 'identifier', 'label', 'configuration')->from(FormDefinitionRepository::TABLE_NAME)->orderBy('uid');
@@ -79,6 +85,20 @@ final class ConvertCommand extends Command
             $uid = (int)$row['uid'];
             $hasStructure = $this->structureRepository->hasStructure($uid);
             try {
+                if ($resave) {
+                    if (!$hasStructure) {
+                        $skipped++;
+                        continue;
+                    }
+                    $definition = $this->reader->build($uid);
+                    $io->writeln(sprintf(' %s #%d %s => structured (normalized)', $dryRun ? '○' : '✓', $uid, $row['identifier']));
+                    if (!$dryRun && $definition !== null) {
+                        $this->writer->write($uid, $definition, $this->settings->resolveStoragePid($uid));
+                        $this->cache->flushForm($uid);
+                    }
+                    $converted++;
+                    continue;
+                }
                 if ($toJson) {
                     if (!$hasStructure) {
                         $skipped++;
@@ -125,7 +145,7 @@ final class ConvertCommand extends Command
             }
         }
 
-        $summary = sprintf('%d converted, %d skipped (already in target format), %d errors.', $converted, $skipped, $errors);
+        $summary = sprintf('%d converted, %d skipped (%s), %d errors.', $converted, $skipped, $resave ? 'no structured records' : 'already in target format', $errors);
         if ($errors > 0) {
             $io->warning($summary);
             return Command::FAILURE;

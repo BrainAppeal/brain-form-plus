@@ -11,6 +11,12 @@ CREATE TABLE tx_formstorage_element (
 	submit_button_label text,
 	next_button_label text,
 	previous_button_label text,
+	css_class varchar(255) DEFAULT '' NOT NULL,
+	mandatory smallint unsigned DEFAULT '0' NOT NULL,
+	autocomplete_token varchar(30) DEFAULT '' NOT NULL,
+	autocomplete_section varchar(100) DEFAULT '' NOT NULL,
+	autocomplete_type varchar(10) DEFAULT '' NOT NULL,
+	autocomplete_purpose varchar(10) DEFAULT '' NOT NULL,
 
 	KEY form_definition (form_definition),
 	KEY parent (parent),

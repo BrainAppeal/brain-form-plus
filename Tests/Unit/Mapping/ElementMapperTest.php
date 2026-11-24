@@ -20,9 +20,10 @@ final class ElementMapperTest extends TestCase
             'label' => 'Telefon',
             'defaultValue' => '0621',
             'properties' => [
-                'fluidAdditionalAttributes' => ['placeholder' => '+49 ...', 'required' => 'required'],
+                'fluidAdditionalAttributes' => ['placeholder' => '+49 ...', 'required' => 'required', 'autocomplete' => 'section-privat home tel'],
                 'elementDescription' => 'Optional',
                 'containerClassAttribute' => 'form-element col-md-6',
+                'cssClass' => 'col-md-6',
                 'validationErrorMessages' => [['code' => 1221560910, 'message' => 'Pflicht']],
             ],
             'validators' => [['identifier' => 'NotEmpty'], ['identifier' => 'StringLength', 'options' => ['minimum' => 2, 'maximum' => 8]]],
@@ -41,14 +42,22 @@ final class ElementMapperTest extends TestCase
         self::assertSame('0621', $mapped['row']['default_value']);
         self::assertSame('+49 ...', $mapped['row']['placeholder']);
         self::assertSame('Optional', $mapped['row']['element_description']);
+        self::assertSame('col-md-6', $mapped['row']['css_class']);
+        self::assertSame(1, $mapped['row']['mandatory']);
+        self::assertSame('tel', $mapped['row']['autocomplete_token']);
+        self::assertSame('privat', $mapped['row']['autocomplete_section']);
+        self::assertSame('', $mapped['row']['autocomplete_type']);
+        self::assertSame('home', $mapped['row']['autocomplete_purpose']);
         self::assertSame([['code' => 1221560910, 'message' => 'Pflicht']], $mapped['messages']);
         self::assertSame([], $mapped['options']);
         self::assertSame([], $mapped['children']);
+        // required attribute, autocomplete and cssClass are represented by columns; containerClassAttribute stays
         self::assertSame(
-            ['properties' => ['fluidAdditionalAttributes' => ['required' => 'required'], 'containerClassAttribute' => 'form-element col-md-6'], 'renderingOptions' => ['enabled' => true]],
+            ['properties' => ['containerClassAttribute' => 'form-element col-md-6'], 'renderingOptions' => ['enabled' => true]],
             json_decode($mapped['row']['configuration'], true)
         );
-        self::assertSame($this->textElement()['validators'], json_decode($mapped['row']['validators'], true));
+        // NotEmpty is represented by the mandatory column
+        self::assertSame([['identifier' => 'StringLength', 'options' => ['minimum' => 2, 'maximum' => 8]]], json_decode($mapped['row']['validators'], true));
         self::assertSame($this->textElement()['variants'], json_decode($mapped['row']['variants'], true));
     }
 
@@ -63,6 +72,67 @@ final class ElementMapperTest extends TestCase
         self::assertEquals($element, $rebuilt);
     }
 
+    public function testMandatoryColumnAddsValidatorAndRequiredAttribute(): void
+    {
+        $mapper = new ElementMapper();
+        $row = $mapper->toRow(['identifier' => 'name', 'type' => 'Text', 'label' => 'Name', 'validators' => [['identifier' => 'Alphanumeric']]])['row'];
+        self::assertSame(0, $row['mandatory']);
+
+        $row['mandatory'] = 1;
+        $rebuilt = $mapper->toArray($row, [], [], []);
+
+        self::assertSame([['identifier' => 'NotEmpty'], ['identifier' => 'Alphanumeric']], $rebuilt['validators']);
+        self::assertSame(['fluidAdditionalAttributes' => ['required' => 'required']], $rebuilt['properties']);
+    }
+
+    public function testUncheckedMandatoryRemovesValidatorAndRequiredAttribute(): void
+    {
+        $mapper = new ElementMapper();
+        $mapped = $mapper->toRow($this->textElement());
+        $mapped['row']['mandatory'] = 0;
+
+        $rebuilt = $mapper->toArray($mapped['row'], $mapped['options'], $mapped['messages'], $mapped['children']);
+
+        self::assertSame([['identifier' => 'StringLength', 'options' => ['minimum' => 2, 'maximum' => 8]]], $rebuilt['validators']);
+        self::assertArrayNotHasKey('required', $rebuilt['properties']['fluidAdditionalAttributes']);
+    }
+
+    public function testRequiredAttributeAloneMarksElementMandatory(): void
+    {
+        $mapper = new ElementMapper();
+
+        $row = $mapper->toRow(['identifier' => 'x', 'type' => 'Text', 'properties' => ['fluidAdditionalAttributes' => ['required' => 'required']]])['row'];
+
+        self::assertSame(1, $row['mandatory']);
+        self::assertSame('{}', $row['configuration']);
+    }
+
+    public function testNonCanonicalAutocompleteStaysInConfiguration(): void
+    {
+        $mapper = new ElementMapper();
+        $element = ['identifier' => 'user', 'type' => 'Text', 'properties' => ['fluidAdditionalAttributes' => ['autocomplete' => 'username webauthn']]];
+
+        $mapped = $mapper->toRow($element);
+
+        self::assertSame('', $mapped['row']['autocomplete_token']);
+        self::assertSame(['properties' => ['fluidAdditionalAttributes' => ['autocomplete' => 'username webauthn']]], json_decode($mapped['row']['configuration'], true));
+        self::assertEquals($element, $mapper->toArray($mapped['row'], [], [], []));
+    }
+
+    public function testAutocompleteColumnsAreComposed(): void
+    {
+        $mapper = new ElementMapper();
+        $row = $mapper->toRow(['identifier' => 'plz', 'type' => 'Text'])['row'];
+        $row['autocomplete_token'] = 'postal-code';
+        $row['autocomplete_section'] = 'lieferung';
+        $row['autocomplete_type'] = 'shipping';
+        $row['autocomplete_purpose'] = 'home'; // not allowed for postal-code => dropped
+
+        $rebuilt = $mapper->toArray($row, [], [], []);
+
+        self::assertSame('section-lieferung shipping postal-code', $rebuilt['properties']['fluidAdditionalAttributes']['autocomplete']);
+    }
+
     public function testOptionsBecomeRowsAndMapAgain(): void
     {
         $mapper = new ElementMapper();
@@ -70,12 +140,13 @@ final class ElementMapperTest extends TestCase
             'identifier' => 'standort',
             'type' => 'RadioButton',
             'label' => 'Standort',
-            'properties' => ['options' => ['ma' => 'Mannheim', 'remote' => 'Remote'], 'fieldsetClassAttribute' => 'x'],
+            'properties' => ['options' => ['ma' => 'Mannheim', 'remote' => 'Remote'], 'fieldsetClassAttribute' => 'x', 'cssClass' => 'col-md-6'],
             'defaultValue' => 'ma',
         ];
 
         $mapped = $mapper->toRow($element);
         self::assertSame([['value' => 'ma', 'label' => 'Mannheim'], ['value' => 'remote', 'label' => 'Remote']], $mapped['options']);
+        self::assertSame('col-md-6', $mapped['row']['css_class']);
 
         $rebuilt = $mapper->toArray($mapped['row'], $mapped['options'], $mapped['messages'], []);
         self::assertEquals($element, $rebuilt);
@@ -100,9 +171,9 @@ final class ElementMapperTest extends TestCase
             'identifier' => 'kontakt',
             'label' => 'Kontakt',
             'prototypeName' => 'standard',
-            'renderingOptions' => ['submitButtonLabel' => 'Absenden', 'honeypot' => ['enable' => true]],
+            'renderingOptions' => ['submitButtonLabel' => 'Absenden', 'honeypot' => ['enable' => true], 'cssClass' => 'nolabel', 'fluidAdditionalAttributes' => ['autocomplete' => 'off']],
             'renderables' => [
-                ['identifier' => 'page-1', 'type' => 'Page', 'label' => 'Seite 1', 'renderingOptions' => ['nextButtonLabel' => 'Weiter', 'previousButtonLabel' => 'Zurück'], 'renderables' => [
+                ['identifier' => 'page-1', 'type' => 'Page', 'label' => 'Seite 1', 'properties' => ['cssClass' => 'nolabel'], 'renderingOptions' => ['nextButtonLabel' => 'Weiter', 'previousButtonLabel' => 'Zurück'], 'renderables' => [
                     ['identifier' => 'name', 'type' => 'Text', 'label' => 'Name'],
                 ]],
                 ['identifier' => 'summarypage', 'type' => 'SummaryPage', 'label' => 'Zusammenfassung'],
@@ -111,12 +182,16 @@ final class ElementMapperTest extends TestCase
 
         $mapped = $mapper->toRow($form);
         self::assertSame('Absenden', $mapped['row']['submit_button_label']);
+        self::assertSame('nolabel', $mapped['row']['css_class']);
+        self::assertSame('off', $mapped['row']['autocomplete_token']);
         self::assertSame(['prototypeName' => 'standard', 'renderingOptions' => ['honeypot' => ['enable' => true]]], json_decode($mapped['row']['configuration'], true));
         self::assertCount(2, $mapped['children']);
+        self::assertEquals($form, $mapper->toArray($mapped['row'], [], [], $mapped['children']));
 
         $page = $mapper->toRow($mapped['children'][0]);
         self::assertSame('Weiter', $page['row']['next_button_label']);
         self::assertSame('Zurück', $page['row']['previous_button_label']);
+        self::assertSame('nolabel', $page['row']['css_class']);
         self::assertSame('{}', $page['row']['configuration']);
 
         $rebuiltPage = $mapper->toArray($page['row'], [], [], [['identifier' => 'name', 'type' => 'Text', 'label' => 'Name']]);
