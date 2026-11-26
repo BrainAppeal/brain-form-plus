@@ -38,8 +38,8 @@ $translatableText = static fn(string $label, int $rows = 3): array => [
         'behaviour' => ['allowLanguageSynchronization' => true],
     ],
 ];
-// element types rendering a single form control that may carry an "autocomplete" attribute
-$autocompleteTypes = 'Text,Textarea,Email,Telephone,Url,Number,Password,AdvancedPassword,Date,DatePicker,SingleSelect,MultiSelect,CountrySelect,Hidden';
+// element types rendering form controls that may carry an "autocomplete" attribute (same types as the form editor)
+$autocompleteTypes = 'Text,Textarea,Email,Telephone,Url,Number,Password,AdvancedPassword,Date,DatePicker,SingleSelect,MultiSelect,CountrySelect,Hidden,Honeypot,Checkbox,MultiCheckbox,RadioButton,FileUpload,ImageUpload';
 $autocompleteSelect = static fn(string $label, array $items): array => [
     'label' => $ll . $label,
     'l10n_mode' => 'exclude',

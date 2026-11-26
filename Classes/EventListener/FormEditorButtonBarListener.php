@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace BrainAppeal\FormStorage\EventListener;
 
-use BrainAppeal\FormStorage\Repository\StructureRepository;
-use TYPO3\CMS\Backend\Configuration\TranslationConfigurationProvider;
+use BrainAppeal\FormStorage\Translation\TranslationAccess;
 use TYPO3\CMS\Backend\Module\ModuleInterface;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Template\Components\ButtonBar;
 use TYPO3\CMS\Backend\Template\Components\ComponentFactory;
 use TYPO3\CMS\Backend\Template\Components\ModifyButtonBarEvent;
 use TYPO3\CMS\Core\Attribute\AsEventListener;
-use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Imaging\IconSize;
 use TYPO3\CMS\Core\Localization\LanguageService;
@@ -20,13 +18,12 @@ use TYPO3\CMS\Core\Utility\MathUtility;
 
 /**
  * Adds a "Translate" drop down (one entry per site language) to the doc header of the form editor.
- * Each entry opens the translatable records of the form in FormEngine (route form_storage_translate).
+ * Each entry opens the translation editor of the form (route form_storage_translate).
  */
 final readonly class FormEditorButtonBarListener
 {
     public function __construct(
-        private StructureRepository $repository,
-        private TranslationConfigurationProvider $translationConfigurationProvider,
+        private TranslationAccess $access,
         private ComponentFactory $componentFactory,
         private IconFactory $iconFactory,
         private UriBuilder $uriBuilder,
@@ -45,25 +42,14 @@ final readonly class FormEditorButtonBarListener
             return;
         }
         $formUid = (int)$identifier;
-        $storagePid = $this->repository->findStoragePid($formUid);
-        if ($storagePid === null) {
-            // legacy JSON form without structured rows
+        if (!$this->access->hasTableAccess()) {
             return;
         }
-        $backendUser = $this->getBackendUser();
-        foreach (StructureRepository::TABLES as $table) {
-            if (!$backendUser->check('tables_modify', $table)) {
-                return;
-            }
-        }
-        $languages = array_filter(
-            $this->translationConfigurationProvider->getSystemLanguages($storagePid),
-            static fn(array $language): bool => (int)$language['uid'] > 0 && $backendUser->checkLanguageAccess((int)$language['uid'])
-        );
+        // legacy JSON forms without structured rows have no languages
+        $languages = $this->access->getTargetLanguages($formUid);
         if ($languages === []) {
             return;
         }
-        $translated = $this->repository->findTranslatedLanguages($formUid);
         $languageService = $this->getLanguageService();
 
         $dropDown = $this->componentFactory->createDropDownButton()
@@ -73,8 +59,8 @@ final readonly class FormEditorButtonBarListener
             ->setShowLabelText(true);
 
         $groups = [
-            'translate.group.existing' => array_filter($languages, static fn(array $language): bool => in_array((int)$language['uid'], $translated, true)),
-            'translate.group.new' => array_filter($languages, static fn(array $language): bool => !in_array((int)$language['uid'], $translated, true)),
+            'translate.group.existing' => array_filter($languages, static fn(array $language): bool => $language['translated']),
+            'translate.group.new' => array_filter($languages, static fn(array $language): bool => !$language['translated']),
         ];
         foreach ($groups as $labelKey => $groupLanguages) {
             if ($groupLanguages === []) {
@@ -87,13 +73,13 @@ final readonly class FormEditorButtonBarListener
             foreach ($groupLanguages as $language) {
                 $url = $this->uriBuilder->buildUriFromRoute('form_storage_translate', [
                     'form' => $formUid,
-                    'language' => (int)$language['uid'],
+                    'language' => $language['uid'],
                     'returnUrl' => $request->getAttribute('normalizedParams')?->getRequestUri() ?? '',
                 ]);
                 $dropDown->addItem(
                     $this->componentFactory->createDropDownItem()
-                        ->setLabel((string)$language['title'])
-                        ->setIcon($this->iconFactory->getIcon($language['flagIcon'] !== '' ? $language['flagIcon'] : 'flags-multiple', IconSize::SMALL))
+                        ->setLabel($language['title'])
+                        ->setIcon($this->iconFactory->getIcon($language['flagIcon'], IconSize::SMALL))
                         ->setHref((string)$url)
                 );
             }
@@ -102,11 +88,6 @@ final readonly class FormEditorButtonBarListener
         $buttons = $event->getButtons();
         $buttons[ButtonBar::BUTTON_POSITION_RIGHT][5][] = $dropDown;
         $event->setButtons($buttons);
-    }
-
-    private function getBackendUser(): BackendUserAuthentication
-    {
-        return $GLOBALS['BE_USER'];
     }
 
     private function getLanguageService(): LanguageService

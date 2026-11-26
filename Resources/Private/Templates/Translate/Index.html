@@ -1,0 +1,18 @@
+<html
+    xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
+    xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+    data-namespace-typo3-fluid="true"
+>
+
+<f:layout name="Module" />
+
+<f:section name="Content">
+    <div class="formstorage-translate" data-identifier="translationEditor">
+        <div class="formstorage-translate-loader" data-identifier="loadingIndicator">
+            <core:icon identifier="spinner-circle" size="medium" />
+            <div><f:translate key="LLL:EXT:brain_form_storage/Resources/Private/Language/locallang_editor.xlf:editor.loading" /></div>
+        </div>
+    </div>
+</f:section>
+
+</html>

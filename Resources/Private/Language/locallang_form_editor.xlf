@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0" xmlns="urn:oasis:names:tc:xliff:document:1.1">
+	<file source-language="en" datatype="plaintext" original="EXT:brain_form_storage/Resources/Private/Language/locallang_form_editor.xlf" date="2026-11-26T12:00:00Z" product-name="brain_form_storage">
+		<header/>
+		<body>
+			<trans-unit id="formEditor.formStorage.cssClass.label"><source>CSS classes</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.cssClass.description"><source>Additional CSS classes of the element wrapper, e.g. "col-md-6". "nolabel" on a step or fieldset hides its title.</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.label"><source>Autocomplete (autofill)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.description"><source>HTML "autocomplete" attribute: tells the browser which stored value to suggest for this field.</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.form.label"><source>Autocomplete (whole form)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.form.description"><source>"off" disables the browser autofill for all fields of the form unless a field sets its own value.</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.purpose.label"><source>Purpose (optional)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.type.label"><source>Address type (optional)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.section.label"><source>Section (optional)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.section.description"><source>Groups fields of one form into address sections, e.g. "delivery" becomes "section-delivery".</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.raw.label"><source>Custom value</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.raw.description"><source>The current value is not composed of the options above and is kept as it is.</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.preview"><source>Attribute value</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.option.empty"><source>– none –</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.group.general"><source>General</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.group.name"><source>Name</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.group.contact"><source>Contact</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.group.address"><source>Address</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.group.tel"><source>Phone</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.group.user"><source>Login</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.group.bday"><source>Birthday</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.group.cc"><source>Payment</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.group.other"><source>Other</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.purpose.home"><source>home</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.purpose.work"><source>work</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.purpose.mobile"><source>mobile</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.purpose.fax"><source>fax</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.purpose.pager"><source>pager</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.type.billing"><source>Billing address (billing)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.type.shipping"><source>Shipping address (shipping)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.none"><source>– none –</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.on"><source>Browser default (on)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.off"><source>Autocomplete off (off)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.name"><source>Full name (name)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.honorific-prefix"><source>Title / salutation (honorific-prefix)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.given-name"><source>First name (given-name)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.additional-name"><source>Middle name (additional-name)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.family-name"><source>Last name (family-name)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.honorific-suffix"><source>Name suffix (honorific-suffix)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.nickname"><source>Nickname (nickname)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.sex"><source>Gender (sex)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.email"><source>E-mail address (email)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.impp"><source>Instant messaging address (impp)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.url"><source>Website (url)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.organization-title"><source>Job title (organization-title)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.organization"><source>Company / organization (organization)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.street-address"><source>Street address (street-address)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.country"><source>Country code (country)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.country-name"><source>Country name (country-name)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.postal-code"><source>Postal code (postal-code)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.address-line1"><source>Address line 1 (address-line1)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.address-line2"><source>Address line 2 (address-line2)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.address-line3"><source>Address line 3 (address-line3)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.address-level1"><source>State / province (address-level1)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.address-level2"><source>City (address-level2)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.address-level3"><source>Address level 3 (address-level3)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.address-level4"><source>Address level 4 (address-level4)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.tel"><source>Phone number (tel)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.tel-country-code"><source>Country code (tel-country-code)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.tel-area-code"><source>Area code (tel-area-code)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.tel-national"><source>Phone number without country code (tel-national)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.tel-local"><source>Phone number without prefixes (tel-local)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.tel-local-prefix"><source>Local prefix (tel-local-prefix)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.tel-local-suffix"><source>Local suffix (tel-local-suffix)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.tel-extension"><source>Extension (tel-extension)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.username"><source>Username (username)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.new-password"><source>New password (new-password)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.current-password"><source>Current password (current-password)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.one-time-code"><source>One-time code (one-time-code)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.bday"><source>Birthday (bday)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.bday-day"><source>Birthday day (bday-day)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.bday-month"><source>Birthday month (bday-month)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.bday-year"><source>Birthday year (bday-year)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.cc-name"><source>Card holder (cc-name)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.cc-given-name"><source>Card holder first name (cc-given-name)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.cc-additional-name"><source>Card holder middle name (cc-additional-name)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.cc-family-name"><source>Card holder last name (cc-family-name)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.cc-number"><source>Card number (cc-number)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.cc-exp"><source>Card expiry date (cc-exp)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.cc-exp-month"><source>Card expiry month (cc-exp-month)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.cc-exp-year"><source>Card expiry year (cc-exp-year)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.cc-csc"><source>Card security code (cc-csc)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.cc-type"><source>Card type (cc-type)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.transaction-currency"><source>Transaction currency (transaction-currency)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.transaction-amount"><source>Transaction amount (transaction-amount)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.language"><source>Language (language)</source></trans-unit>
+			<trans-unit id="formEditor.formStorage.autocomplete.token.photo"><source>Photo (photo)</source></trans-unit>
+		</body>
+	</file>
+</xliff>

@@ -80,17 +80,30 @@ TYPO3 keeps `form_definition` records on the root level regardless.
 ## Translating a form
 
 Open the form in the form editor and use the **Translate** drop down in the doc header (top
-right). It lists the site languages of the storage page; choosing one
+right). It lists the site languages of the storage page ("Edit translation" for languages that
+already have records, "Create translation" for the others) and opens the **translation editor**
+(route `form_storage_translate`, `TranslateController`, JavaScript module
+`Resources/Public/JavaScript/backend/translation-editor.js`):
 
-1. localizes all element/option/message/finisher records of the form that have no translation
-   in that language yet (regular DataHandler localization, "parent" state for every field), and
-2. opens all translation records of the form in one FormEngine document, reduced to the
-   translatable fields (labels, placeholders, descriptions, default values, static texts, button
-   labels, option labels, error messages, finisher subject/message).
+* left: the structure of the form as in the form editor (form, steps, elements with their type
+  icons, finishers) with a translated/total counter per element; clicking an entry scrolls to it
+* main area: one card per element in the order of the form, each translatable text with the
+  default language on the left and the translation input on the right (plain input, textarea for
+  multi-line/HTML texts, CKEditor for static texts and finisher messages), followed by the
+  options and validation messages of the element; finishers (mail subjects and bodies) at the end
+* toolbar: text filter, "Untranslated only" switch, progress bar
+* per field: "copy default text" and "remove translation" buttons; a green bar marks translated
+  fields, an orange bar unsaved changes
+* doc header: Save (also Ctrl/Cmd+S), Close, language switch; leaving with unsaved changes asks
+  for confirmation
 
-Fields left in "parent" state follow the default language automatically. The frontend uses the
-translation of the current site language, falling back along the configured fallback chain;
-empty translated fields fall back to the default language.
+Only texts that exist in the default language are listed (an element without any text is
+skipped). Saving (`form_storage_translate_save`, AJAX) localizes all element/option/message/
+finisher records of the form that have no record in that language yet (regular DataHandler
+localization) and stores the submitted values in one DataHandler run: non-empty values get the
+"custom" state, emptied values fall back to the "parent" state and follow the default language
+again. The frontend uses the translation of the current site language, falling back along the
+configured fallback chain; empty translated fields fall back to the default language.
 
 Required permissions for editors: access to the form module and `form_definition` (as for any
 database form), `tables_select` / `tables_modify` for `tx_formstorage_element`,
@@ -101,7 +114,34 @@ are needed to save a form in the form editor, because the structured rows are wr
 the permissions of the current user.
 
 Alternatively the records can be localized and edited in the list module like any other
-record. Programmatic access: `BrainAppeal\FormStorage\Translation\FormTranslator::translateForm()`.
+record (FormEngine shows the translatable columns on the "Texts" tab). Programmatic access:
+`BrainAppeal\FormStorage\Translation\FormTranslator::translateForm()`.
+
+## Element settings in the form editor
+
+The form set `Configuration/Form/FormStorage/config.yaml` (auto-discovered, priority 100) adds
+inspector editors for the dedicated columns to the form editor:
+
+* **Autocomplete (autofill)** – `Inspector-AutocompleteEditor` (partial
+  `Resources/Private/Backend/Partials/FormEditor/Inspector/AutocompleteEditor.fluid.html`,
+  JavaScript `Resources/Public/JavaScript/backend/form-editor/view-model.js`, registered as
+  additional view model module): token select with all autofill tokens grouped as in the TCA,
+  plus purpose (home, work, …), address type (billing/shipping) and section fields that are only
+  shown when the chosen token allows them. The composed attribute is previewed below the fields.
+  It replaces the core single select editor (`editors.600`), which only offers a type specific
+  subset of tokens and therefore showed "None" for values like `tel-national` on a text field.
+  Values that are not in the canonical form (e.g. `username webauthn`) are shown in a
+  "Custom value" input and kept as they are. The core `selectOptions` of the replaced editor are
+  removed with `selectOptions: null`; otherwise the save validation of the form editor would only
+  accept the core subset.
+* **CSS classes** – `Inspector-TextEditor` on `properties.cssClass` (form and steps:
+  `renderingOptions.cssClass`), `editors.650` (form `310`, steps `450`).
+* **Autocomplete (whole form)** – on/off for the form tag (`renderingOptions.fluidAdditionalAttributes.autocomplete`).
+
+"Mandatory" is covered by the core "Field required" editor. Labels live in
+`Resources/Private/Language/locallang_form_editor.xlf` (registered as form editor translation
+file; the token labels are copies of the TCA labels because form editor labels cannot reference
+other translation files).
 
 ## powermail migration
 
@@ -112,9 +152,9 @@ new form (`PowermailTranslationListener` listening to `AfterFormMigratedEvent`).
 
 ## Limitations
 
-* The form editor itself edits the default language only; translations are maintained in
-  FormEngine (see above). Elements removed in the editor lose their translations (DataHandler
-  deletes them together with the default record).
+* The form editor itself edits the default language only; translations are maintained in the
+  translation editor or FormEngine (see above). Elements removed in the editor lose their
+  translations (DataHandler deletes them together with the default record).
 * Non-string default values (e.g. multi select defaults) and all other structural properties
   are not translatable; they live in the JSON columns.
 * After uninstalling the extension the forms run from the JSON copy in the default language;

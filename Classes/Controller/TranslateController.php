@@ -6,30 +6,40 @@ namespace BrainAppeal\FormStorage\Controller;
 
 use BrainAppeal\FormStorage\Mapping\ElementMapper;
 use BrainAppeal\FormStorage\Mapping\FinisherMapper;
-use BrainAppeal\FormStorage\Repository\StructureRepository;
 use BrainAppeal\FormStorage\Service\FormStructureCache;
+use BrainAppeal\FormStorage\Translation\TranslationAccess;
+use BrainAppeal\FormStorage\Translation\TranslationEditorData;
+use BrainAppeal\FormStorage\Translation\TranslationWriter;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use TYPO3\CMS\Backend\Configuration\TranslationConfigurationProvider;
+use TYPO3\CMS\Backend\Dto\Breadcrumb\BreadcrumbNode;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
-use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
-use TYPO3\CMS\Core\DataHandling\DataHandler;
+use TYPO3\CMS\Backend\Template\Components\ButtonBar;
+use TYPO3\CMS\Backend\Template\Components\ComponentFactory;
+use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
+use TYPO3\CMS\Core\Http\JsonResponse;
 use TYPO3\CMS\Core\Http\RedirectResponse;
+use TYPO3\CMS\Core\Imaging\IconFactory;
+use TYPO3\CMS\Core\Imaging\IconSize;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Messaging\FlashMessage;
 use TYPO3\CMS\Core\Messaging\FlashMessageService;
+use TYPO3\CMS\Core\Page\JavaScriptModuleInstruction;
+use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Form\Domain\Repository\FormDefinitionRepository;
-use TYPO3\CMS\Form\Storage\Permission\DatabasePermissionChecker;
 
 /**
- * Backend route "form_storage_translate": localizes all structured rows of a form into the requested
- * language (if not yet done) and opens them in FormEngine, restricted to the translatable columns.
- * The form editor offers this route via its "Translate" doc header button.
+ * Translation editor of a stored form (route "form_storage_translate", opened via the "Translate"
+ * drop down of the form editor): lists all translatable texts of the form (elements in tree order,
+ * options, validation messages, finishers) next to their translation in the chosen language.
+ * Saving ("form_storage_translate_save", AJAX) localizes the records that have no translation
+ * yet and stores the submitted values in one go.
  */
 final readonly class TranslateController
 {
+    private const LL = 'LLL:EXT:brain_form_storage/Resources/Private/Language/';
+
     private const COLUMNS = [
         ElementMapper::TABLE => ElementMapper::TRANSLATABLE_COLUMNS,
         ElementMapper::TABLE_OPTION => ['label'],
@@ -37,17 +47,31 @@ final readonly class TranslateController
         FinisherMapper::TABLE => FinisherMapper::TRANSLATABLE_COLUMNS,
     ];
 
+    /** Keys of locallang_editor.xlf that are passed to the JavaScript module */
+    private const JS_LABELS = [
+        'editor.sourceLanguage', 'editor.targetLanguage', 'editor.structure', 'editor.form', 'editor.finishers',
+        'editor.page', 'editor.options', 'editor.option', 'editor.messages', 'editor.message', 'editor.errorCode',
+        'editor.copySource', 'editor.clear', 'editor.filter.all', 'editor.filter.untranslated', 'editor.search',
+        'editor.progress', 'editor.nothingToTranslate', 'editor.noMatches', 'editor.unsavedChanges',
+        'editor.save.success.title', 'editor.save.success.message', 'editor.save.error.title', 'editor.save.error.message',
+        'editor.save.nothingChanged', 'editor.jumpTo', 'editor.collapseAll', 'editor.expandAll', 'editor.fallbackHint',
+        'editor.translatedCount', 'editor.loading', 'editor.title',
+    ];
+
     public function __construct(
-        private StructureRepository $repository,
-        private FormDefinitionRepository $formDefinitionRepository,
-        private DatabasePermissionChecker $permissionChecker,
-        private TranslationConfigurationProvider $translationConfigurationProvider,
+        private TranslationAccess $access,
+        private TranslationEditorData $editorData,
+        private TranslationWriter $writer,
         private FormStructureCache $cache,
+        private ModuleTemplateFactory $moduleTemplateFactory,
+        private ComponentFactory $componentFactory,
+        private IconFactory $iconFactory,
         private UriBuilder $uriBuilder,
+        private PageRenderer $pageRenderer,
         private FlashMessageService $flashMessageService,
     ) {}
 
-    public function handleRequest(ServerRequestInterface $request): ResponseInterface
+    public function indexAction(ServerRequestInterface $request): ResponseInterface
     {
         $params = $request->getQueryParams();
         $formUid = (int)($params['form'] ?? 0);
@@ -59,152 +83,153 @@ final readonly class TranslateController
                 : (string)$this->uriBuilder->buildUriFromRoute('form_manager');
         }
 
-        $error = $this->checkAccess($formUid, $languageUid);
+        $error = $this->access->checkForm($formUid);
         if ($error !== null) {
-            $this->addFlashMessage($error, ContextualFeedbackSeverity::ERROR);
+            $this->addFlashMessage($this->translate($error), ContextualFeedbackSeverity::ERROR);
             return new RedirectResponse($returnUrl);
         }
-
-        $defaultRecords = $this->collectDefaultRecords($formUid);
-        if ($defaultRecords[ElementMapper::TABLE] === []) {
-            $this->addFlashMessage($this->translate('translate.error.noStructure'), ContextualFeedbackSeverity::WARNING);
+        $languages = $this->access->getTargetLanguages($formUid);
+        if ($languages === []) {
+            $this->addFlashMessage($this->translate('translate.error.noLanguageAccess'), ContextualFeedbackSeverity::ERROR);
             return new RedirectResponse($returnUrl);
+        }
+        if (!isset($languages[$languageUid])) {
+            // no (valid) language requested: open the first language that already has a translation, else the first one
+            $translated = array_filter($languages, static fn(array $language): bool => $language['translated']);
+            $languageUid = (int)array_key_first($translated !== [] ? $translated : $languages);
+        }
+
+        $form = $this->access->findForm($formUid) ?? [];
+        $formLabel = (string)($form['label'] ?? $formUid);
+        $data = $this->editorData->build($formUid, $languageUid);
+        $data['form'] = ['uid' => $formUid, 'identifier' => (string)($form['identifier'] ?? ''), 'label' => $formLabel];
+        $data['language'] = $languages[$languageUid];
+        $data['sourceLanguage'] = $this->access->getDefaultLanguage($formUid);
+        $data['languages'] = array_values(array_map(fn(array $language): array => $language + [
+            'url' => (string)$this->uriBuilder->buildUriFromRoute('form_storage_translate', [
+                'form' => $formUid,
+                'language' => $language['uid'],
+                'returnUrl' => $returnUrl,
+            ]),
+        ], $languages));
+        $data['labels'] = [];
+        foreach (self::JS_LABELS as $key) {
+            $data['labels'][$key] = $this->translate($key, 'locallang_editor.xlf');
+        }
+
+        $moduleTemplate = $this->moduleTemplateFactory->create($request);
+        $moduleTemplate->setTitle($this->translate('editor.title', 'locallang_editor.xlf'), $formLabel);
+        $moduleTemplate->setModuleClass('module-form-storage-translate');
+        $moduleTemplate->setFlashMessageQueue($this->flashMessageService->getMessageQueueByIdentifier());
+        $moduleTemplate->getDocHeaderComponent()->addBreadcrumbSuffixNode(new BreadcrumbNode(
+            identifier: 'form-storage-translate-' . $formUid,
+            label: $formLabel . ' – ' . $languages[$languageUid]['title'],
+            icon: 'actions-translate',
+        ));
+        $this->addButtons($moduleTemplate->getDocHeaderComponent()->getButtonBar(), $returnUrl, $data['languages'], $languageUid);
+
+        $this->pageRenderer->addCssFile('EXT:brain_form_storage/Resources/Public/Css/translation-editor.css');
+        if ($data['rteOptions'] !== null) {
+            // CKEditor UI styles (toolbar, balloons, "powered by" badge), as loaded by the form editor
+            $this->pageRenderer->addCssFile('EXT:rte_ckeditor/Resources/Public/Css/editor.css');
+        }
+        $this->pageRenderer->getJavaScriptRenderer()->addJavaScriptModuleInstruction(
+            JavaScriptModuleInstruction::create('@brainappeal/form-storage/backend/translation-editor.js')->instance($data)
+        );
+
+        return $moduleTemplate->renderResponse('Translate/Index');
+    }
+
+    public function saveAction(ServerRequestInterface $request): ResponseInterface
+    {
+        try {
+            $payload = json_decode((string)$request->getBody(), true, 32, JSON_THROW_ON_ERROR);
+        } catch (\JsonException) {
+            $payload = null;
+        }
+        if (!is_array($payload)) {
+            return new JsonResponse(['success' => false, 'message' => 'Invalid request body.'], 400);
+        }
+        $formUid = (int)($payload['form'] ?? 0);
+        $languageUid = (int)($payload['language'] ?? 0);
+
+        $error = $this->access->checkForm($formUid);
+        if ($error !== null) {
+            return new JsonResponse(['success' => false, 'message' => $this->translate($error)], 403);
+        }
+        if (!isset($this->access->getTargetLanguages($formUid)[$languageUid])) {
+            return new JsonResponse(['success' => false, 'message' => $this->translate('translate.error.noLanguageAccess')], 403);
+        }
+
+        $defaultUids = $this->editorData->collectDefaultUids($formUid);
+        $values = [];
+        foreach (self::COLUMNS as $table => $columns) {
+            $allowedUids = array_flip($defaultUids[$table]);
+            foreach ((array)($payload['records'][$table] ?? []) as $uid => $fields) {
+                if (!is_array($fields) || !isset($allowedUids[(int)$uid])) {
+                    continue;
+                }
+                foreach ($fields as $column => $value) {
+                    if (in_array($column, $columns, true) && is_string($value)) {
+                        $values[$table][(int)$uid][$column] = $value;
+                    }
+                }
+            }
         }
 
         try {
-            $translationUids = $this->localizeMissing($defaultRecords, $languageUid);
+            $this->writer->storeAll($languageUid, $defaultUids, $values);
         } catch (\RuntimeException $exception) {
-            $this->addFlashMessage($exception->getMessage(), ContextualFeedbackSeverity::ERROR);
-            return new RedirectResponse($returnUrl);
+            return new JsonResponse([
+                'success' => false,
+                'message' => sprintf($this->translate('translate.error.localizeFailed'), $exception->getMessage()),
+            ], 500);
         }
         $this->cache->flushForm($formUid);
 
-        $edit = [];
-        $columnsOnly = [];
-        foreach ($translationUids as $table => $uids) {
-            if ($uids === []) {
-                continue;
-            }
-            $edit[$table][implode(',', $uids)] = 'edit';
-            $columnsOnly[$table] = self::COLUMNS[$table];
+        $records = 0;
+        foreach ($values as $tableValues) {
+            $records += count($tableValues);
         }
-        $editUrl = $this->uriBuilder->buildUriFromRoute('record_edit', [
-            'edit' => $edit,
-            'columnsOnly' => $columnsOnly,
-            'returnUrl' => $returnUrl,
-        ]);
-        return new RedirectResponse((string)$editUrl);
-    }
-
-    private function checkAccess(int $formUid, int $languageUid): ?string
-    {
-        $backendUser = $this->getBackendUser();
-        $record = $formUid > 0 ? $this->formDefinitionRepository->findByUid($formUid) : null;
-        if ($record === null) {
-            return $this->translate('translate.error.formNotFound');
-        }
-        if (!$this->permissionChecker->hasWritePermission((int)($record['pid'] ?? 0))) {
-            return $this->translate('translate.error.noFormAccess');
-        }
-        foreach (StructureRepository::TABLES as $table) {
-            if (!$backendUser->check('tables_modify', $table)) {
-                return sprintf($this->translate('translate.error.noTableAccess'), $table);
-            }
-        }
-        $storagePid = $this->repository->findStoragePid($formUid);
-        $languages = $storagePid === null ? [] : $this->translationConfigurationProvider->getSystemLanguages($storagePid);
-        if ($languageUid <= 0 || !isset($languages[$languageUid]) || !$backendUser->checkLanguageAccess($languageUid)) {
-            return $this->translate('translate.error.noLanguageAccess');
-        }
-        return null;
+        return new JsonResponse(['success' => true, 'records' => $records]);
     }
 
     /**
-     * Default language records of the form in editing order (elements in tree order, their options and
-     * messages following the element order, finishers by sorting).
-     *
-     * @return array<string, list<int>> table => uids
+     * @param list<array{uid: int, title: string, flagIcon: string, translated: bool, url: string}> $languages
      */
-    private function collectDefaultRecords(int $formUid): array
+    private function addButtons(ButtonBar $buttonBar, string $returnUrl, array $languages, int $currentLanguageUid): void
     {
-        $elements = $this->repository->findElements($formUid);
-        $childrenByParent = [];
-        foreach ($elements as $element) {
-            $childrenByParent[(int)$element['parent']][] = (int)$element['uid'];
-        }
-        $elementUids = [];
-        $walk = static function (int $parent) use (&$walk, &$elementUids, $childrenByParent): void {
-            foreach ($childrenByParent[$parent] ?? [] as $uid) {
-                $elementUids[] = $uid;
-                $walk($uid);
+        $closeButton = $this->componentFactory->createCloseButton($returnUrl)
+            ->setDataAttributes(['identifier' => 'closeButton']);
+        $buttonBar->addButton($closeButton, ButtonBar::BUTTON_POSITION_LEFT, 2);
+
+        $saveButton = $this->componentFactory->createInputButton()
+            ->setDataAttributes(['identifier' => 'saveButton'])
+            ->setName('formstorage-save-translation')
+            ->setValue('save')
+            ->setTitle($this->translate('editor.save', 'locallang_editor.xlf'))
+            ->setIcon($this->iconFactory->getIcon('actions-document-save', IconSize::SMALL))
+            ->setShowLabelText(true);
+        $buttonBar->addButton($saveButton, ButtonBar::BUTTON_POSITION_LEFT, 3);
+
+        if (count($languages) > 1) {
+            $dropDown = $this->componentFactory->createDropDownButton()
+                ->setLabel($this->translate('editor.language', 'locallang_editor.xlf'))
+                ->setTitle($this->translate('editor.language.title', 'locallang_editor.xlf'))
+                ->setIcon($this->iconFactory->getIcon('actions-translate', IconSize::SMALL))
+                ->setShowLabelText(true);
+            foreach ($languages as $language) {
+                $dropDown->addItem(
+                    $this->componentFactory->createDropDownRadio()
+                        ->setActive($language['uid'] === $currentLanguageUid)
+                        ->setLabel($language['title'])
+                        ->setIcon($this->iconFactory->getIcon($language['flagIcon'], IconSize::SMALL))
+                        ->setHref($language['url'])
+                        ->setAttributes(['data-identifier' => 'languageSwitch'])
+                );
             }
-        };
-        $walk(0);
-
-        $optionsByElement = [];
-        foreach ($this->repository->findOptions($elementUids) as $row) {
-            $optionsByElement[(int)$row['element']][] = (int)$row['uid'];
+            $buttonBar->addButton($dropDown, ButtonBar::BUTTON_POSITION_RIGHT, 5);
         }
-        $messagesByElement = [];
-        foreach ($this->repository->findMessages($elementUids) as $row) {
-            $messagesByElement[(int)$row['element']][] = (int)$row['uid'];
-        }
-        $optionUids = [];
-        $messageUids = [];
-        foreach ($elementUids as $uid) {
-            array_push($optionUids, ...($optionsByElement[$uid] ?? []));
-            array_push($messageUids, ...($messagesByElement[$uid] ?? []));
-        }
-
-        return [
-            ElementMapper::TABLE => $elementUids,
-            ElementMapper::TABLE_OPTION => $optionUids,
-            ElementMapper::TABLE_MESSAGE => $messageUids,
-            FinisherMapper::TABLE => array_map(static fn(array $row): int => (int)$row['uid'], $this->repository->findFinishers($formUid)),
-        ];
-    }
-
-    /**
-     * Localizes records without translation via DataHandler (with the permissions of the current user).
-     *
-     * @param array<string, list<int>> $defaultRecords
-     * @return array<string, list<int>> table => uids of the translated records, same order as the default records
-     */
-    private function localizeMissing(array $defaultRecords, int $languageUid): array
-    {
-        $existing = [];
-        $cmdmap = [];
-        foreach ($defaultRecords as $table => $uids) {
-            $existing[$table] = $this->repository->findTranslations($table, $uids, [$languageUid]);
-            foreach ($uids as $uid) {
-                if (!isset($existing[$table][$uid][$languageUid])) {
-                    $cmdmap[$table][$uid]['localize'] = $languageUid;
-                }
-            }
-        }
-
-        $mapping = [];
-        if ($cmdmap !== []) {
-            $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
-            $dataHandler->start([], $cmdmap);
-            $dataHandler->process_cmdmap();
-            if ($dataHandler->errorLog !== []) {
-                throw new \RuntimeException(sprintf($this->translate('translate.error.localizeFailed'), implode('; ', $dataHandler->errorLog)), 1764200001);
-            }
-            $mapping = $dataHandler->copyMappingArray_merged;
-        }
-
-        $result = [];
-        foreach ($defaultRecords as $table => $uids) {
-            $result[$table] = [];
-            foreach ($uids as $uid) {
-                $translationUid = $existing[$table][$uid][$languageUid]['uid'] ?? $mapping[$table][$uid] ?? null;
-                if ($translationUid !== null) {
-                    $result[$table][] = (int)$translationUid;
-                }
-            }
-        }
-        return $result;
     }
 
     private function addFlashMessage(string $message, ContextualFeedbackSeverity $severity): void
@@ -213,14 +238,9 @@ final readonly class TranslateController
         $this->flashMessageService->getMessageQueueByIdentifier()->enqueue($flashMessage);
     }
 
-    private function translate(string $key): string
+    private function translate(string $key, string $file = 'locallang_db.xlf'): string
     {
-        return $this->getLanguageService()->sL('LLL:EXT:brain_form_storage/Resources/Private/Language/locallang_db.xlf:' . $key);
-    }
-
-    private function getBackendUser(): BackendUserAuthentication
-    {
-        return $GLOBALS['BE_USER'];
+        return $this->getLanguageService()->sL(self::LL . $file . ':' . $key);
     }
 
     private function getLanguageService(): LanguageService

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0" xmlns="urn:oasis:names:tc:xliff:document:1.1">
+	<file source-language="en" target-language="de" datatype="plaintext" original="EXT:brain_form_storage/Resources/Private/Language/locallang_editor.xlf" date="2026-11-26T12:00:00Z" product-name="brain_form_storage">
+		<header/>
+		<body>
+			<trans-unit id="editor.title"><source>Translate form</source><target>Formular übersetzen</target></trans-unit>
+			<trans-unit id="editor.loading"><source>Loading translation editor …</source><target>Übersetzungseditor wird geladen …</target></trans-unit>
+			<trans-unit id="editor.save"><source>Save translation</source><target>Übersetzung speichern</target></trans-unit>
+			<trans-unit id="editor.language"><source>Language</source><target>Sprache</target></trans-unit>
+			<trans-unit id="editor.language.title"><source>Switch to another target language</source><target>Zu einer anderen Zielsprache wechseln</target></trans-unit>
+			<trans-unit id="editor.sourceLanguage"><source>Default language</source><target>Standardsprache</target></trans-unit>
+			<trans-unit id="editor.targetLanguage"><source>Translation</source><target>Übersetzung</target></trans-unit>
+			<trans-unit id="editor.structure"><source>Structure</source><target>Struktur</target></trans-unit>
+			<trans-unit id="editor.form"><source>Form</source><target>Formular</target></trans-unit>
+			<trans-unit id="editor.finishers"><source>Finishers (mails, confirmation)</source><target>Finisher (E-Mails, Bestätigung)</target></trans-unit>
+			<trans-unit id="editor.page"><source>Step</source><target>Seite</target></trans-unit>
+			<trans-unit id="editor.options"><source>Options</source><target>Optionen</target></trans-unit>
+			<trans-unit id="editor.option"><source>Option</source><target>Option</target></trans-unit>
+			<trans-unit id="editor.messages"><source>Validation error messages</source><target>Fehlermeldungen (Validierung)</target></trans-unit>
+			<trans-unit id="editor.message"><source>Error message</source><target>Fehlermeldung</target></trans-unit>
+			<trans-unit id="editor.errorCode"><source>Error code</source><target>Fehlercode</target></trans-unit>
+			<trans-unit id="editor.copySource"><source>Copy the default language text into the translation</source><target>Text der Standardsprache in die Übersetzung übernehmen</target></trans-unit>
+			<trans-unit id="editor.clear"><source>Remove translation (use the default language text)</source><target>Übersetzung entfernen (Text der Standardsprache verwenden)</target></trans-unit>
+			<trans-unit id="editor.filter.all"><source>All texts</source><target>Alle Texte</target></trans-unit>
+			<trans-unit id="editor.filter.untranslated"><source>Untranslated only</source><target>Nur unübersetzte</target></trans-unit>
+			<trans-unit id="editor.search"><source>Filter elements …</source><target>Elemente filtern …</target></trans-unit>
+			<trans-unit id="editor.progress"><source>%1$s of %2$s texts translated</source><target>%1$s von %2$s Texten übersetzt</target></trans-unit>
+			<trans-unit id="editor.translatedCount"><source>%1$s / %2$s</source><target>%1$s / %2$s</target></trans-unit>
+			<trans-unit id="editor.nothingToTranslate"><source>This form has no translatable texts.</source><target>Dieses Formular enthält keine übersetzbaren Texte.</target></trans-unit>
+			<trans-unit id="editor.noMatches"><source>No elements match the current filter.</source><target>Kein Element entspricht dem aktuellen Filter.</target></trans-unit>
+			<trans-unit id="editor.unsavedChanges"><source>There are unsaved changes. Do you really want to leave the translation editor?</source><target>Es gibt ungespeicherte Änderungen. Übersetzungseditor wirklich verlassen?</target></trans-unit>
+			<trans-unit id="editor.save.success.title"><source>Translation saved</source><target>Übersetzung gespeichert</target></trans-unit>
+			<trans-unit id="editor.save.success.message"><source>The translation has been saved.</source><target>Die Übersetzung wurde gespeichert.</target></trans-unit>
+			<trans-unit id="editor.save.error.title"><source>Translation not saved</source><target>Übersetzung nicht gespeichert</target></trans-unit>
+			<trans-unit id="editor.save.error.message"><source>The translation could not be saved.</source><target>Die Übersetzung konnte nicht gespeichert werden.</target></trans-unit>
+			<trans-unit id="editor.save.nothingChanged"><source>Nothing to save: the translation has not been changed.</source><target>Nichts zu speichern: Die Übersetzung wurde nicht geändert.</target></trans-unit>
+			<trans-unit id="editor.jumpTo"><source>Jump to element</source><target>Zum Element springen</target></trans-unit>
+			<trans-unit id="editor.collapseAll"><source>Collapse all</source><target>Alle einklappen</target></trans-unit>
+			<trans-unit id="editor.expandAll"><source>Expand all</source><target>Alle ausklappen</target></trans-unit>
+			<trans-unit id="editor.fallbackHint"><source>Empty fields show the text of the default language in the frontend.</source><target>Leere Felder zeigen im Frontend den Text der Standardsprache.</target></trans-unit>
+		</body>
+	</file>
+</xliff>
