@@ -1,7 +1,7 @@
 {
-  "name": "brainappeal/brain-form-storage",
+  "name": "brainappeal/brain-form-plus",
   "type": "typo3-cms-extension",
-  "description": "Structured form storage - Structured database storage for TYPO3 EXT:form definitions with record based translations",
+  "description": "Form Plus - Editorial translations and powermail-like element settings (mandatory, CSS classes, autocomplete) for TYPO3 EXT:form",
   "license": "GPL-2.0-or-later",
   "require": {
     "php": "^8.2",
@@ -22,18 +22,19 @@
   "keywords": [
     "typo3",
     "form",
-    "storage",
-    "translation"
+    "translation",
+    "localization",
+    "powermail"
   ],
   "homepage": "https://www.brain-appeal.com/",
   "autoload": {
     "psr-4": {
-      "BrainAppeal\\FormStorage\\": "Classes/"
+      "BrainAppeal\\FormPlus\\": "Classes/"
     }
   },
   "extra": {
     "typo3/cms": {
-      "extension-key": "brain_form_storage",
+      "extension-key": "brain_form_plus",
       "version": "1.0.0-beta1",
       "Package": {
         "providesPackages": {}

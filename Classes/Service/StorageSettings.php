@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Service;
+namespace BrainAppeal\FormPlus\Service;
 
-use BrainAppeal\FormStorage\Repository\StructureRepository;
+use BrainAppeal\FormPlus\Repository\StructureRepository;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 
 final readonly class StorageSettings
@@ -45,7 +45,7 @@ final readonly class StorageSettings
     private function get(string $key, int $default): int|string
     {
         try {
-            $value = $this->extensionConfiguration->get('brain_form_storage', $key);
+            $value = $this->extensionConfiguration->get('brain_form_plus', $key);
         } catch (\Throwable) {
             return $default;
         }

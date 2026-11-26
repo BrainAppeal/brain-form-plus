@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Tests\Unit\Mapping;
+namespace BrainAppeal\FormPlus\Tests\Unit\Mapping;
 
-use BrainAppeal\FormStorage\Mapping\ElementMapper;
+use BrainAppeal\FormPlus\Mapping\ElementMapper;
 use PHPUnit\Framework\TestCase;
 
 final class ElementMapperTest extends TestCase

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Service;
+namespace BrainAppeal\FormPlus\Service;
 
 use TYPO3\CMS\Core\Cache\Frontend\FrontendInterface;
 

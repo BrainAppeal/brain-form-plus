@@ -1,4 +1,4 @@
-CREATE TABLE tx_formstorage_element (
+CREATE TABLE tx_formplus_element (
 	form_definition int(11) unsigned DEFAULT '0' NOT NULL,
 	parent int(11) unsigned DEFAULT '0' NOT NULL,
 	sorting int(11) unsigned DEFAULT '0' NOT NULL,
@@ -23,7 +23,7 @@ CREATE TABLE tx_formstorage_element (
 	KEY language (l10n_parent,sys_language_uid)
 );
 
-CREATE TABLE tx_formstorage_option (
+CREATE TABLE tx_formplus_option (
 	element int(11) unsigned DEFAULT '0' NOT NULL,
 	sorting int(11) unsigned DEFAULT '0' NOT NULL,
 	value text,
@@ -33,7 +33,7 @@ CREATE TABLE tx_formstorage_option (
 	KEY language (l10n_parent,sys_language_uid)
 );
 
-CREATE TABLE tx_formstorage_message (
+CREATE TABLE tx_formplus_message (
 	element int(11) unsigned DEFAULT '0' NOT NULL,
 	sorting int(11) unsigned DEFAULT '0' NOT NULL,
 	message text,
@@ -42,7 +42,7 @@ CREATE TABLE tx_formstorage_message (
 	KEY language (l10n_parent,sys_language_uid)
 );
 
-CREATE TABLE tx_formstorage_finisher (
+CREATE TABLE tx_formplus_finisher (
 	form_definition int(11) unsigned DEFAULT '0' NOT NULL,
 	sorting int(11) unsigned DEFAULT '0' NOT NULL,
 	subject text,

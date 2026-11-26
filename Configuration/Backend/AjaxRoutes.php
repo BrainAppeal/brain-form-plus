@@ -1,10 +1,10 @@
 <?php
 
-use BrainAppeal\FormStorage\Controller\TranslateController;
+use BrainAppeal\FormPlus\Controller\TranslateController;
 
 return [
-    'form_storage_translate_save' => [
-        'path' => '/form-storage/translate/save',
+    'form_plus_translate_save' => [
+        'path' => '/form-plus/translate/save',
         'methods' => ['POST'],
         'target' => TranslateController::class . '::saveAction',
     ],

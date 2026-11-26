@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\EventListener;
+namespace BrainAppeal\FormPlus\EventListener;
 
-use BrainAppeal\FormStorage\Repository\StructureRepository;
-use BrainAppeal\FormStorage\Service\FormStructureCache;
-use BrainAppeal\FormStorage\Service\StorageSettings;
-use BrainAppeal\FormStorage\Translation\FormTranslator;
+use BrainAppeal\FormPlus\Repository\StructureRepository;
+use BrainAppeal\FormPlus\Service\FormStructureCache;
+use BrainAppeal\FormPlus\Service\StorageSettings;
+use BrainAppeal\FormPlus\Translation\FormTranslator;
 use BrainAppeal\Powermail2form\Converter\ConversionContext;
 use BrainAppeal\Powermail2form\Converter\Field\CheckFieldConverter;
 use BrainAppeal\Powermail2form\Converter\MarkerReplacer;
@@ -38,7 +38,7 @@ final readonly class PowermailTranslationListener
         private LoggerInterface $logger,
     ) {}
 
-    #[AsEventListener('brain-form-storage/powermail-translations')]
+    #[AsEventListener('brain-form-plus/powermail-translations')]
     public function __invoke(AfterFormMigratedEvent $event): void
     {
         if ($event->dryRun || $event->persistenceIdentifier === null || !MathUtility::canBeInterpretedAsInteger($event->persistenceIdentifier)) {

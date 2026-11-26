@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Tests\Unit\Mapping;
+namespace BrainAppeal\FormPlus\Tests\Unit\Mapping;
 
-use BrainAppeal\FormStorage\Mapping\FinisherMapper;
+use BrainAppeal\FormPlus\Mapping\FinisherMapper;
 use PHPUnit\Framework\TestCase;
 
 final class FinisherMapperTest extends TestCase

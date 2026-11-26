@@ -1,20 +1,20 @@
-/* Translation editor of EXT:brain_form_storage (layout modelled on the form editor) */
+/* Translation editor of EXT:brain_form_plus (layout modelled on the form editor) */
 
-.module-form-storage-translate .module-body {
+.module-form-plus-translate .module-body {
     padding: 0;
 }
 
-.formstorage-translate {
-    --fst-sidebar-width: 280px;
-    --fst-border: var(--typo3-component-border-color, #ccc);
-    --fst-bg-muted: var(--typo3-surface-container-low, #f5f5f5);
-    --fst-translated: light-dark(#1a7f37, #57ab5a);
-    --fst-changed: light-dark(#d97706, #f5b342);
+.formplus-translate {
+    --formplus-sidebar-width: 280px;
+    --formplus-border: var(--typo3-component-border-color, #ccc);
+    --formplus-bg-muted: var(--typo3-surface-container-low, #f5f5f5);
+    --formplus-translated: light-dark(#1a7f37, #57ab5a);
+    --formplus-changed: light-dark(#d97706, #f5b342);
     display: block;
     min-height: 100%;
 }
 
-.formstorage-translate-loader {
+.formplus-translate-loader {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -23,7 +23,7 @@
     color: var(--typo3-text-color-variant, #6c757d);
 }
 
-.formstorage-translate-layout {
+.formplus-translate-layout {
     display: flex;
     align-items: stretch;
     min-height: calc(100vh - var(--module-docheader-height, 110px));
@@ -31,11 +31,11 @@
 
 /* ---- sidebar: languages, progress, structure tree ------------------------------------------ */
 
-.formstorage-translate-sidebar {
-    flex: 0 0 var(--fst-sidebar-width);
-    width: var(--fst-sidebar-width);
-    border-right: 1px solid var(--fst-border);
-    background: var(--fst-bg-muted);
+.formplus-translate-sidebar {
+    flex: 0 0 var(--formplus-sidebar-width);
+    width: var(--formplus-sidebar-width);
+    border-right: 1px solid var(--formplus-border);
+    background: var(--formplus-bg-muted);
     padding: 1rem;
     position: sticky;
     top: 0;
@@ -45,14 +45,14 @@
     overflow: auto;
 }
 
-.formstorage-translate-languages {
+.formplus-translate-languages {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     margin-bottom: 1rem;
 }
 
-.formstorage-translate-language {
+.formplus-translate-language {
     display: grid;
     grid-template-columns: auto 1fr;
     grid-template-rows: auto auto;
@@ -62,32 +62,32 @@
     min-width: 0;
 }
 
-.formstorage-translate-language typo3-backend-icon {
+.formplus-translate-language typo3-backend-icon {
     grid-row: 1 / span 2;
 }
 
-.formstorage-translate-language span {
+.formplus-translate-language span {
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.formstorage-translate-language small {
+.formplus-translate-language small {
     color: var(--typo3-text-color-variant, #6c757d);
     font-size: 0.75rem;
 }
 
-.formstorage-translate-progress {
+.formplus-translate-progress {
     margin-bottom: 1.25rem;
 }
 
-.formstorage-translate-progress .progress {
+.formplus-translate-progress .progress {
     height: 6px;
     margin-bottom: 0.25rem;
 }
 
-.formstorage-translate-sidebar-title {
+.formplus-translate-sidebar-title {
     font-size: 0.8125rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -95,17 +95,17 @@
     margin: 0 0 0.5rem;
 }
 
-.formstorage-translate-tree {
+.formplus-translate-tree {
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
-.formstorage-translate-tree-item {
+.formplus-translate-tree-item {
     padding-left: calc(var(--depth, 0) * 0.9rem);
 }
 
-.formstorage-translate-tree-group {
+.formplus-translate-tree-group {
     display: flex;
     align-items: center;
     gap: 0.4rem;
@@ -114,16 +114,16 @@
     font-weight: 600;
 }
 
-.formstorage-translate-tree-page {
+.formplus-translate-tree-page {
     margin-top: 0.5rem;
 }
 
-.formstorage-translate-tree-page .formstorage-translate-tree-button,
-.formstorage-translate-tree-root .formstorage-translate-tree-button {
+.formplus-translate-tree-page .formplus-translate-tree-button,
+.formplus-translate-tree-root .formplus-translate-tree-button {
     font-weight: 600;
 }
 
-.formstorage-translate-tree-button {
+.formplus-translate-tree-button {
     display: flex;
     align-items: center;
     gap: 0.4rem;
@@ -137,12 +137,12 @@
     cursor: pointer;
 }
 
-.formstorage-translate-tree-button:hover,
-.formstorage-translate-tree-item.active .formstorage-translate-tree-button {
+.formplus-translate-tree-button:hover,
+.formplus-translate-tree-item.active .formplus-translate-tree-button {
     background: var(--typo3-component-hover-bg, rgba(0, 0, 0, 0.06));
 }
 
-.formstorage-translate-tree-label {
+.formplus-translate-tree-label {
     flex: 1 1 auto;
     min-width: 0;
     white-space: nowrap;
@@ -150,90 +150,90 @@
     text-overflow: ellipsis;
 }
 
-.formstorage-translate-tree-count,
-.formstorage-translate-element-count {
+.formplus-translate-tree-count,
+.formplus-translate-element-count {
     font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     color: var(--typo3-text-color-variant, #6c757d);
     white-space: nowrap;
 }
 
-.formstorage-translate-tree-count.is-complete,
-.formstorage-translate-element-count.is-complete {
-    color: var(--fst-translated);
+.formplus-translate-tree-count.is-complete,
+.formplus-translate-element-count.is-complete {
+    color: var(--formplus-translated);
 }
 
 /* ---- main column ---------------------------------------------------------------------------- */
 
-.formstorage-translate-main {
+.formplus-translate-main {
     flex: 1 1 auto;
     min-width: 0;
 }
 
-.formstorage-translate-toolbar {
+.formplus-translate-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
     padding: 0.75rem 1.5rem;
-    border-bottom: 1px solid var(--fst-border);
+    border-bottom: 1px solid var(--formplus-border);
     background: var(--typo3-surface-container-lowest, #fff);
     position: sticky;
     top: 0;
     z-index: 2;
 }
 
-.formstorage-translate-toolbar-search {
+.formplus-translate-toolbar-search {
     display: flex;
     align-items: center;
     gap: 0.4rem;
     flex: 0 1 280px;
 }
 
-.formstorage-translate-toolbar-hint {
+.formplus-translate-toolbar-hint {
     margin-left: auto;
 }
 
-.formstorage-translate-content {
+.formplus-translate-content {
     padding: 1rem 1.5rem 3rem;
     max-width: 1400px;
 }
 
-.formstorage-translate-page-title {
+.formplus-translate-page-title {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     font-size: 1.125rem;
     margin: 1.5rem 0 0.75rem;
     padding-bottom: 0.4rem;
-    border-bottom: 1px solid var(--fst-border);
+    border-bottom: 1px solid var(--formplus-border);
 }
 
-.formstorage-translate-page-title:first-child {
+.formplus-translate-page-title:first-child {
     margin-top: 0;
 }
 
 /* ---- element card --------------------------------------------------------------------------- */
 
-.formstorage-translate-element {
+.formplus-translate-element {
     margin: 0 0 0.75rem calc(var(--depth, 0) * 1.5rem);
-    border: 1px solid var(--fst-border);
+    border: 1px solid var(--formplus-border);
     border-radius: var(--typo3-component-border-radius, 4px);
     background: var(--typo3-surface-container-lowest, #fff);
     scroll-margin-top: 70px;
 }
 
-.formstorage-translate-element-header {
+.formplus-translate-element-header {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
-    background: var(--fst-bg-muted);
-    border-bottom: 1px solid var(--fst-border);
+    background: var(--formplus-bg-muted);
+    border-bottom: 1px solid var(--formplus-border);
     border-radius: var(--typo3-component-border-radius, 4px) var(--typo3-component-border-radius, 4px) 0 0;
 }
 
-.formstorage-translate-element-title {
+.formplus-translate-element-title {
     font-weight: 600;
     min-width: 0;
     overflow: hidden;
@@ -241,20 +241,20 @@
     white-space: nowrap;
 }
 
-.formstorage-translate-element-identifier {
+.formplus-translate-element-identifier {
     font-size: 0.75rem;
     color: var(--typo3-text-color-variant, #6c757d);
 }
 
-.formstorage-translate-element-header .formstorage-translate-element-count {
+.formplus-translate-element-header .formplus-translate-element-count {
     margin-left: auto;
 }
 
-.formstorage-translate-fields {
+.formplus-translate-fields {
     padding: 0.5rem 0.75rem 0.75rem;
 }
 
-.formstorage-translate-group-title {
+.formplus-translate-group-title {
     font-size: 0.8125rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -264,7 +264,7 @@
 
 /* ---- one field: label / source | actions | target ------------------------------------------- */
 
-.formstorage-translate-field {
+.formplus-translate-field {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     grid-template-areas:
@@ -273,16 +273,16 @@
     column-gap: 0.5rem;
     row-gap: 0.25rem;
     padding: 0.5rem 0;
-    border-top: 1px solid var(--fst-border);
+    border-top: 1px solid var(--formplus-border);
     position: relative;
 }
 
-.formstorage-translate-field:first-child,
-.formstorage-translate-group-title + .formstorage-translate-field {
+.formplus-translate-field:first-child,
+.formplus-translate-group-title + .formplus-translate-field {
     border-top: 0;
 }
 
-.formstorage-translate-field::before {
+.formplus-translate-field::before {
     content: "";
     position: absolute;
     left: -0.75rem;
@@ -293,45 +293,45 @@
     background: transparent;
 }
 
-.formstorage-translate-field.is-translated::before {
-    background: var(--fst-translated);
+.formplus-translate-field.is-translated::before {
+    background: var(--formplus-translated);
 }
 
-.formstorage-translate-field.is-changed::before {
-    background: var(--fst-changed);
+.formplus-translate-field.is-changed::before {
+    background: var(--formplus-changed);
 }
 
-.formstorage-translate-field-label {
+.formplus-translate-field-label {
     grid-area: label;
     font-size: 0.8125rem;
     font-weight: 600;
 }
 
-.formstorage-translate-field-source {
+.formplus-translate-field-source {
     grid-area: source;
     min-width: 0;
 }
 
-.formstorage-translate-source-text,
-.formstorage-translate-source-html {
+.formplus-translate-source-text,
+.formplus-translate-source-html {
     padding: 0.375rem 0.75rem;
-    border: 1px solid var(--fst-border);
+    border: 1px solid var(--formplus-border);
     border-radius: var(--typo3-component-border-radius, 4px);
-    background: var(--fst-bg-muted);
+    background: var(--formplus-bg-muted);
     color: var(--typo3-text-color-variant, #495057);
     min-height: calc(1.5em + 0.75rem + 2px);
     overflow-wrap: anywhere;
 }
 
-.formstorage-translate-source-text {
+.formplus-translate-source-text {
     white-space: pre-wrap;
 }
 
-.formstorage-translate-source-html :last-child {
+.formplus-translate-source-html :last-child {
     margin-bottom: 0;
 }
 
-.formstorage-translate-field-actions {
+.formplus-translate-field-actions {
     grid-area: actions;
     display: flex;
     flex-direction: column;
@@ -339,43 +339,43 @@
     align-self: start;
 }
 
-.formstorage-translate-field-target {
+.formplus-translate-field-target {
     grid-area: target;
     min-width: 0;
 }
 
-.formstorage-translate-field-target textarea {
+.formplus-translate-field-target textarea {
     resize: vertical;
 }
 
-.formstorage-translate-field[data-kind="richtext"] {
+.formplus-translate-field[data-kind="richtext"] {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr);
 }
 
-.formstorage-translate-no-matches {
+.formplus-translate-no-matches {
     margin-top: 1rem;
 }
 
-.formstorage-translate.is-saving {
+.formplus-translate.is-saving {
     opacity: 0.6;
     pointer-events: none;
 }
 
 @media (max-width: 991px) {
-    .formstorage-translate-layout {
+    .formplus-translate-layout {
         flex-direction: column;
     }
 
-    .formstorage-translate-sidebar {
+    .formplus-translate-sidebar {
         width: auto;
         flex-basis: auto;
         position: static;
         max-height: none;
         border-right: 0;
-        border-bottom: 1px solid var(--fst-border);
+        border-bottom: 1px solid var(--formplus-border);
     }
 
-    .formstorage-translate-field {
+    .formplus-translate-field {
         grid-template-columns: 1fr auto;
         grid-template-areas:
             "label label"
@@ -383,7 +383,7 @@
             "target target";
     }
 
-    .formstorage-translate-field-actions {
+    .formplus-translate-field-actions {
         flex-direction: row;
     }
 }

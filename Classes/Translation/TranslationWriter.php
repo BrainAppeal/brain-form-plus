@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Translation;
+namespace BrainAppeal\FormPlus\Translation;
 
-use BrainAppeal\FormStorage\Repository\StructureRepository;
+use BrainAppeal\FormPlus\Repository\StructureRepository;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 

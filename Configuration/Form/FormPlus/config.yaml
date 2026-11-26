@@ -1,0 +1,425 @@
+# Form set of EXT:brain_form_plus (auto-discovered since TYPO3 14.2): form editor inspector
+# editors for the element settings that have dedicated columns in tx_formplus_element:
+#
+# - "Autocomplete" (Inspector-AutocompleteEditor, JavaScript in Resources/Public/JavaScript/backend/
+#   form-editor/view-model.js): replaces the core single select (which only offers a type specific
+#   subset of tokens and cannot show values like "tel-national" on a text field) by token, purpose,
+#   address type and section fields composing "properties.fluidAdditionalAttributes.autocomplete"
+#   with the same rules as BrainAppeal\FormPlus\Mapping\AutocompleteAttribute.
+# - "CSS classes" (properties.cssClass, renderingOptions.cssClass for the form and its steps):
+#   additional classes of the element wrapper rendered by the sitepackage templates.
+#
+# The core "Field required" editor already covers the "mandatory" column.
+name: brainappeal/form-plus
+label: 'Structured form storage: element settings in the form editor'
+priority: 100
+
+prototypes:
+  standard:
+    formEditor:
+      translationFiles:
+        15: 'EXT:brain_form_plus/Resources/Private/Language/locallang_form_editor.xlf'
+      dynamicJavaScriptModules:
+        additionalViewModelModules:
+          10: '@brainappeal/form-plus/backend/form-editor/view-model.js'
+      formEditorFluidConfiguration:
+        partialRootPaths:
+          20: 'EXT:brain_form_plus/Resources/Private/Backend/Partials/FormEditor/'
+      formEditorPartials:
+        Inspector-AutocompleteEditor: Inspector/AutocompleteEditor
+
+      # reusable editor definitions (YAML anchors), referenced by the element types below
+      formPlusEditors:
+        autocompleteTokenGroups: &formPlusAutocompleteTokenGroups
+          10:
+            label: formEditor.formPlus.autocomplete.group.general
+            selectOptions:
+              10:
+                value: 'on'
+                label: formEditor.formPlus.autocomplete.token.on
+              20:
+                value: 'off'
+                label: formEditor.formPlus.autocomplete.token.off
+          20:
+            label: formEditor.formPlus.autocomplete.group.name
+            selectOptions:
+              10:
+                value: 'name'
+                label: formEditor.formPlus.autocomplete.token.name
+              20:
+                value: 'honorific-prefix'
+                label: formEditor.formPlus.autocomplete.token.honorific-prefix
+              30:
+                value: 'given-name'
+                label: formEditor.formPlus.autocomplete.token.given-name
+              40:
+                value: 'additional-name'
+                label: formEditor.formPlus.autocomplete.token.additional-name
+              50:
+                value: 'family-name'
+                label: formEditor.formPlus.autocomplete.token.family-name
+              60:
+                value: 'honorific-suffix'
+                label: formEditor.formPlus.autocomplete.token.honorific-suffix
+              70:
+                value: 'nickname'
+                label: formEditor.formPlus.autocomplete.token.nickname
+              80:
+                value: 'sex'
+                label: formEditor.formPlus.autocomplete.token.sex
+          30:
+            label: formEditor.formPlus.autocomplete.group.contact
+            selectOptions:
+              10:
+                value: 'email'
+                label: formEditor.formPlus.autocomplete.token.email
+              20:
+                value: 'impp'
+                label: formEditor.formPlus.autocomplete.token.impp
+              30:
+                value: 'url'
+                label: formEditor.formPlus.autocomplete.token.url
+              40:
+                value: 'organization-title'
+                label: formEditor.formPlus.autocomplete.token.organization-title
+              50:
+                value: 'organization'
+                label: formEditor.formPlus.autocomplete.token.organization
+              60:
+                value: 'street-address'
+                label: formEditor.formPlus.autocomplete.token.street-address
+              70:
+                value: 'country'
+                label: formEditor.formPlus.autocomplete.token.country
+              80:
+                value: 'country-name'
+                label: formEditor.formPlus.autocomplete.token.country-name
+              90:
+                value: 'postal-code'
+                label: formEditor.formPlus.autocomplete.token.postal-code
+          40:
+            label: formEditor.formPlus.autocomplete.group.address
+            selectOptions:
+              10:
+                value: 'address-line1'
+                label: formEditor.formPlus.autocomplete.token.address-line1
+              20:
+                value: 'address-line2'
+                label: formEditor.formPlus.autocomplete.token.address-line2
+              30:
+                value: 'address-line3'
+                label: formEditor.formPlus.autocomplete.token.address-line3
+              40:
+                value: 'address-level1'
+                label: formEditor.formPlus.autocomplete.token.address-level1
+              50:
+                value: 'address-level2'
+                label: formEditor.formPlus.autocomplete.token.address-level2
+              60:
+                value: 'address-level3'
+                label: formEditor.formPlus.autocomplete.token.address-level3
+              70:
+                value: 'address-level4'
+                label: formEditor.formPlus.autocomplete.token.address-level4
+          50:
+            label: formEditor.formPlus.autocomplete.group.tel
+            selectOptions:
+              10:
+                value: 'tel'
+                label: formEditor.formPlus.autocomplete.token.tel
+              20:
+                value: 'tel-country-code'
+                label: formEditor.formPlus.autocomplete.token.tel-country-code
+              30:
+                value: 'tel-area-code'
+                label: formEditor.formPlus.autocomplete.token.tel-area-code
+              40:
+                value: 'tel-national'
+                label: formEditor.formPlus.autocomplete.token.tel-national
+              50:
+                value: 'tel-local'
+                label: formEditor.formPlus.autocomplete.token.tel-local
+              60:
+                value: 'tel-local-prefix'
+                label: formEditor.formPlus.autocomplete.token.tel-local-prefix
+              70:
+                value: 'tel-local-suffix'
+                label: formEditor.formPlus.autocomplete.token.tel-local-suffix
+              80:
+                value: 'tel-extension'
+                label: formEditor.formPlus.autocomplete.token.tel-extension
+          60:
+            label: formEditor.formPlus.autocomplete.group.user
+            selectOptions:
+              10:
+                value: 'username'
+                label: formEditor.formPlus.autocomplete.token.username
+              20:
+                value: 'new-password'
+                label: formEditor.formPlus.autocomplete.token.new-password
+              30:
+                value: 'current-password'
+                label: formEditor.formPlus.autocomplete.token.current-password
+              40:
+                value: 'one-time-code'
+                label: formEditor.formPlus.autocomplete.token.one-time-code
+          70:
+            label: formEditor.formPlus.autocomplete.group.bday
+            selectOptions:
+              10:
+                value: 'bday'
+                label: formEditor.formPlus.autocomplete.token.bday
+              20:
+                value: 'bday-day'
+                label: formEditor.formPlus.autocomplete.token.bday-day
+              30:
+                value: 'bday-month'
+                label: formEditor.formPlus.autocomplete.token.bday-month
+              40:
+                value: 'bday-year'
+                label: formEditor.formPlus.autocomplete.token.bday-year
+          80:
+            label: formEditor.formPlus.autocomplete.group.cc
+            selectOptions:
+              10:
+                value: 'cc-name'
+                label: formEditor.formPlus.autocomplete.token.cc-name
+              20:
+                value: 'cc-given-name'
+                label: formEditor.formPlus.autocomplete.token.cc-given-name
+              30:
+                value: 'cc-additional-name'
+                label: formEditor.formPlus.autocomplete.token.cc-additional-name
+              40:
+                value: 'cc-family-name'
+                label: formEditor.formPlus.autocomplete.token.cc-family-name
+              50:
+                value: 'cc-number'
+                label: formEditor.formPlus.autocomplete.token.cc-number
+              60:
+                value: 'cc-exp'
+                label: formEditor.formPlus.autocomplete.token.cc-exp
+              70:
+                value: 'cc-exp-month'
+                label: formEditor.formPlus.autocomplete.token.cc-exp-month
+              80:
+                value: 'cc-exp-year'
+                label: formEditor.formPlus.autocomplete.token.cc-exp-year
+              90:
+                value: 'cc-csc'
+                label: formEditor.formPlus.autocomplete.token.cc-csc
+              100:
+                value: 'cc-type'
+                label: formEditor.formPlus.autocomplete.token.cc-type
+              110:
+                value: 'transaction-currency'
+                label: formEditor.formPlus.autocomplete.token.transaction-currency
+              120:
+                value: 'transaction-amount'
+                label: formEditor.formPlus.autocomplete.token.transaction-amount
+          90:
+            label: formEditor.formPlus.autocomplete.group.other
+            selectOptions:
+              10:
+                value: 'language'
+                label: formEditor.formPlus.autocomplete.token.language
+              20:
+                value: 'photo'
+                label: formEditor.formPlus.autocomplete.token.photo
+        autocomplete: &formPlusAutocompleteEditor
+          identifier: autocomplete
+          templateName: Inspector-AutocompleteEditor
+          label: formEditor.formPlus.autocomplete.label
+          description: formEditor.formPlus.autocomplete.description
+          propertyPath: properties.fluidAdditionalAttributes.autocomplete
+          doNotSetIfPropertyValueIsEmpty: true
+          # removes the "selectOptions" of the core editor this one replaces (null keys are dropped after
+          # merging); otherwise the save validation would only accept the core's token subset
+          selectOptions: null
+          emptyOptionLabel: formEditor.formPlus.autocomplete.option.empty
+          purposeLabel: formEditor.formPlus.autocomplete.purpose.label
+          typeLabel: formEditor.formPlus.autocomplete.type.label
+          sectionLabel: formEditor.formPlus.autocomplete.section.label
+          sectionDescription: formEditor.formPlus.autocomplete.section.description
+          rawLabel: formEditor.formPlus.autocomplete.raw.label
+          rawDescription: formEditor.formPlus.autocomplete.raw.description
+          previewLabel: formEditor.formPlus.autocomplete.preview
+          purposeSelect:
+            selectOptions:
+              10:
+                value: 'home'
+                label: formEditor.formPlus.autocomplete.purpose.home
+              20:
+                value: 'work'
+                label: formEditor.formPlus.autocomplete.purpose.work
+              30:
+                value: 'mobile'
+                label: formEditor.formPlus.autocomplete.purpose.mobile
+              40:
+                value: 'fax'
+                label: formEditor.formPlus.autocomplete.purpose.fax
+              50:
+                value: 'pager'
+                label: formEditor.formPlus.autocomplete.purpose.pager
+          typeSelect:
+            selectOptions:
+              10:
+                value: 'billing'
+                label: formEditor.formPlus.autocomplete.type.billing
+              20:
+                value: 'shipping'
+                label: formEditor.formPlus.autocomplete.type.shipping
+          tokenGroups: *formPlusAutocompleteTokenGroups
+        cssClass: &formPlusCssClassEditor
+          identifier: cssClass
+          templateName: Inspector-TextEditor
+          label: formEditor.formPlus.cssClass.label
+          description: formEditor.formPlus.cssClass.description
+          propertyPath: properties.cssClass
+          doNotSetIfPropertyValueIsEmpty: true
+
+    formElementsDefinition:
+      Form:
+        formEditor:
+          editors:
+            310:
+              <<: *formPlusCssClassEditor
+              propertyPath: renderingOptions.cssClass
+            320:
+              <<: *formPlusAutocompleteEditor
+              label: formEditor.formPlus.autocomplete.form.label
+              description: formEditor.formPlus.autocomplete.form.description
+              propertyPath: renderingOptions.fluidAdditionalAttributes.autocomplete
+              rootOnly: true
+      Page:
+        formEditor:
+          editors:
+            450:
+              <<: *formPlusCssClassEditor
+              propertyPath: renderingOptions.cssClass
+      SummaryPage:
+        formEditor:
+          editors:
+            450:
+              <<: *formPlusCssClassEditor
+              propertyPath: renderingOptions.cssClass
+      Fieldset:
+        formEditor:
+          editors:
+            650: *formPlusCssClassEditor
+      StaticText:
+        formEditor:
+          editors:
+            650: *formPlusCssClassEditor
+      ContentElement:
+        formEditor:
+          editors:
+            650: *formPlusCssClassEditor
+      GridRow:
+        formEditor:
+          editors:
+            650: *formPlusCssClassEditor
+      GridColumn:
+        formEditor:
+          editors:
+            650: *formPlusCssClassEditor
+      Text:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      Password:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      AdvancedPassword:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      Textarea:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      Hidden:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      Honeypot:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      Email:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      Telephone:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      Url:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      Number:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      Date:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      DatePicker:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      Checkbox:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      MultiCheckbox:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      MultiSelect:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      RadioButton:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      SingleSelect:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      CountrySelect:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      FileUpload:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor
+      ImageUpload:
+        formEditor:
+          editors:
+            600: *formPlusAutocompleteEditor
+            650: *formPlusCssClassEditor

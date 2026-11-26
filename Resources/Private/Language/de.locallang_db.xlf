@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xliff version="1.0" xmlns="urn:oasis:names:tc:xliff:document:1.1">
-	<file source-language="en" target-language="de" datatype="plaintext" original="EXT:brain_form_storage/Resources/Private/Language/locallang_db.xlf" date="2026-11-24T12:00:00Z" product-name="brain_form_storage">
+	<file source-language="en" target-language="de" datatype="plaintext" original="EXT:brain_form_plus/Resources/Private/Language/locallang_db.xlf" date="2026-11-24T12:00:00Z" product-name="brain_form_plus">
 		<header/>
 		<body>
 			<trans-unit id="element">
@@ -141,7 +141,7 @@
 			</trans-unit>
 			<trans-unit id="storage.description">
 				<source>Structured database storage (element records with translations)</source>
-				<target>Strukturierte Datenbank-Speicherung (Element-Datensätze mit Übersetzungen)</target>
+				<target>Form Plus: übersetzbare Formular-Datensätze (Datenbank)</target>
 			</trans-unit>
 			<trans-unit id="translate.button">
 				<source>Translate</source>
@@ -180,8 +180,8 @@
 				<target>Die gewünschte Sprache ist für dieses Formular nicht verfügbar oder Sie dürfen sie nicht bearbeiten.</target>
 			</trans-unit>
 			<trans-unit id="translate.error.noStructure">
-				<source>This form has no structured records yet. Save it once in the form editor or run "form-storage:convert".</source>
-				<target>Dieses Formular hat noch keine strukturierten Datensätze. Speichern Sie es einmal im Formular-Editor oder führen Sie "form-storage:convert" aus.</target>
+				<source>This form has no structured records yet. Save it once in the form editor or run "form-plus:convert".</source>
+				<target>Dieses Formular hat noch keine strukturierten Datensätze. Speichern Sie es einmal im Formular-Editor oder führen Sie "form-plus:convert" aus.</target>
 			</trans-unit>
 			<trans-unit id="translate.error.localizeFailed">
 				<source>The translation records could not be created: %s</source>

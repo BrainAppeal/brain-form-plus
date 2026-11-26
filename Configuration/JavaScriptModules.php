@@ -7,6 +7,6 @@ return [
         'form',
     ],
     'imports' => [
-        '@brainappeal/form-storage/' => 'EXT:brain_form_storage/Resources/Public/JavaScript/',
+        '@brainappeal/form-plus/' => 'EXT:brain_form_plus/Resources/Public/JavaScript/',
     ],
 ];

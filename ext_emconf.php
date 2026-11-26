@@ -1,8 +1,8 @@
 <?php
 
-$EM_CONF['brain_form_storage'] = [
-    'title' => 'Brain Appeal structured form storage',
-    'description' => 'Structured database storage for EXT:form definitions with record based translations',
+$EM_CONF['brain_form_plus'] = [
+    'title' => 'Form Plus: translations and element settings for EXT:form',
+    'description' => 'Editorial translations of EXT:form forms (translation editor in the form module) and powermail-like element settings: mandatory, CSS classes, autocomplete. Forms are stored as translatable records.',
     'category' => 'misc',
     'version' => '1.0.0',
     'state' => 'beta',
@@ -22,6 +22,6 @@ $EM_CONF['brain_form_storage'] = [
         ],
     ],
     'autoload' => [
-        'psr-4' => ['BrainAppeal\\FormStorage\\' => 'Classes'],
+        'psr-4' => ['BrainAppeal\\FormPlus\\' => 'Classes'],
     ],
 ];

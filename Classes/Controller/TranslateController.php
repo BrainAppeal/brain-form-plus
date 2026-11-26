@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Controller;
+namespace BrainAppeal\FormPlus\Controller;
 
-use BrainAppeal\FormStorage\Mapping\ElementMapper;
-use BrainAppeal\FormStorage\Mapping\FinisherMapper;
-use BrainAppeal\FormStorage\Service\FormStructureCache;
-use BrainAppeal\FormStorage\Translation\TranslationAccess;
-use BrainAppeal\FormStorage\Translation\TranslationEditorData;
-use BrainAppeal\FormStorage\Translation\TranslationWriter;
+use BrainAppeal\FormPlus\Mapping\ElementMapper;
+use BrainAppeal\FormPlus\Mapping\FinisherMapper;
+use BrainAppeal\FormPlus\Service\FormStructureCache;
+use BrainAppeal\FormPlus\Translation\TranslationAccess;
+use BrainAppeal\FormPlus\Translation\TranslationEditorData;
+use BrainAppeal\FormPlus\Translation\TranslationWriter;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Dto\Breadcrumb\BreadcrumbNode;
@@ -30,15 +30,15 @@ use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
- * Translation editor of a stored form (route "form_storage_translate", opened via the "Translate"
+ * Translation editor of a stored form (route "form_plus_translate", opened via the "Translate"
  * drop down of the form editor): lists all translatable texts of the form (elements in tree order,
  * options, validation messages, finishers) next to their translation in the chosen language.
- * Saving ("form_storage_translate_save", AJAX) localizes the records that have no translation
+ * Saving ("form_plus_translate_save", AJAX) localizes the records that have no translation
  * yet and stores the submitted values in one go.
  */
 final readonly class TranslateController
 {
-    private const LL = 'LLL:EXT:brain_form_storage/Resources/Private/Language/';
+    private const LL = 'LLL:EXT:brain_form_plus/Resources/Private/Language/';
 
     private const COLUMNS = [
         ElementMapper::TABLE => ElementMapper::TRANSLATABLE_COLUMNS,
@@ -106,7 +106,7 @@ final readonly class TranslateController
         $data['language'] = $languages[$languageUid];
         $data['sourceLanguage'] = $this->access->getDefaultLanguage($formUid);
         $data['languages'] = array_values(array_map(fn(array $language): array => $language + [
-            'url' => (string)$this->uriBuilder->buildUriFromRoute('form_storage_translate', [
+            'url' => (string)$this->uriBuilder->buildUriFromRoute('form_plus_translate', [
                 'form' => $formUid,
                 'language' => $language['uid'],
                 'returnUrl' => $returnUrl,
@@ -119,22 +119,22 @@ final readonly class TranslateController
 
         $moduleTemplate = $this->moduleTemplateFactory->create($request);
         $moduleTemplate->setTitle($this->translate('editor.title', 'locallang_editor.xlf'), $formLabel);
-        $moduleTemplate->setModuleClass('module-form-storage-translate');
+        $moduleTemplate->setModuleClass('module-form-plus-translate');
         $moduleTemplate->setFlashMessageQueue($this->flashMessageService->getMessageQueueByIdentifier());
         $moduleTemplate->getDocHeaderComponent()->addBreadcrumbSuffixNode(new BreadcrumbNode(
-            identifier: 'form-storage-translate-' . $formUid,
+            identifier: 'form-plus-translate-' . $formUid,
             label: $formLabel . ' – ' . $languages[$languageUid]['title'],
             icon: 'actions-translate',
         ));
         $this->addButtons($moduleTemplate->getDocHeaderComponent()->getButtonBar(), $returnUrl, $data['languages'], $languageUid);
 
-        $this->pageRenderer->addCssFile('EXT:brain_form_storage/Resources/Public/Css/translation-editor.css');
+        $this->pageRenderer->addCssFile('EXT:brain_form_plus/Resources/Public/Css/translation-editor.css');
         if ($data['rteOptions'] !== null) {
             // CKEditor UI styles (toolbar, balloons, "powered by" badge), as loaded by the form editor
             $this->pageRenderer->addCssFile('EXT:rte_ckeditor/Resources/Public/Css/editor.css');
         }
         $this->pageRenderer->getJavaScriptRenderer()->addJavaScriptModuleInstruction(
-            JavaScriptModuleInstruction::create('@brainappeal/form-storage/backend/translation-editor.js')->instance($data)
+            JavaScriptModuleInstruction::create('@brainappeal/form-plus/backend/translation-editor.js')->instance($data)
         );
 
         return $moduleTemplate->renderResponse('Translate/Index');
@@ -205,7 +205,7 @@ final readonly class TranslateController
 
         $saveButton = $this->componentFactory->createInputButton()
             ->setDataAttributes(['identifier' => 'saveButton'])
-            ->setName('formstorage-save-translation')
+            ->setName('formplus-save-translation')
             ->setValue('save')
             ->setTitle($this->translate('editor.save', 'locallang_editor.xlf'))
             ->setIcon($this->iconFactory->getIcon('actions-document-save', IconSize::SMALL))

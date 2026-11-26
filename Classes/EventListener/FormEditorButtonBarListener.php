@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\EventListener;
+namespace BrainAppeal\FormPlus\EventListener;
 
-use BrainAppeal\FormStorage\Translation\TranslationAccess;
+use BrainAppeal\FormPlus\Translation\TranslationAccess;
 use TYPO3\CMS\Backend\Module\ModuleInterface;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Template\Components\ButtonBar;
@@ -18,7 +18,7 @@ use TYPO3\CMS\Core\Utility\MathUtility;
 
 /**
  * Adds a "Translate" drop down (one entry per site language) to the doc header of the form editor.
- * Each entry opens the translation editor of the form (route form_storage_translate).
+ * Each entry opens the translation editor of the form (route form_plus_translate).
  */
 final readonly class FormEditorButtonBarListener
 {
@@ -29,7 +29,7 @@ final readonly class FormEditorButtonBarListener
         private UriBuilder $uriBuilder,
     ) {}
 
-    #[AsEventListener('brain-form-storage/form-editor-translate-button')]
+    #[AsEventListener('brain-form-plus/form-editor-translate-button')]
     public function __invoke(ModifyButtonBarEvent $event): void
     {
         $request = $event->getRequest();
@@ -53,8 +53,8 @@ final readonly class FormEditorButtonBarListener
         $languageService = $this->getLanguageService();
 
         $dropDown = $this->componentFactory->createDropDownButton()
-            ->setLabel($languageService->sL('LLL:EXT:brain_form_storage/Resources/Private/Language/locallang_db.xlf:translate.button'))
-            ->setTitle($languageService->sL('LLL:EXT:brain_form_storage/Resources/Private/Language/locallang_db.xlf:translate.button.title'))
+            ->setLabel($languageService->sL('LLL:EXT:brain_form_plus/Resources/Private/Language/locallang_db.xlf:translate.button'))
+            ->setTitle($languageService->sL('LLL:EXT:brain_form_plus/Resources/Private/Language/locallang_db.xlf:translate.button.title'))
             ->setIcon($this->iconFactory->getIcon('actions-translate', IconSize::SMALL))
             ->setShowLabelText(true);
 
@@ -68,10 +68,10 @@ final readonly class FormEditorButtonBarListener
             }
             $dropDown->addItem(
                 $this->componentFactory->createDropDownHeader()
-                    ->setLabel($languageService->sL('LLL:EXT:brain_form_storage/Resources/Private/Language/locallang_db.xlf:' . $labelKey))
+                    ->setLabel($languageService->sL('LLL:EXT:brain_form_plus/Resources/Private/Language/locallang_db.xlf:' . $labelKey))
             );
             foreach ($groupLanguages as $language) {
-                $url = $this->uriBuilder->buildUriFromRoute('form_storage_translate', [
+                $url = $this->uriBuilder->buildUriFromRoute('form_plus_translate', [
                     'form' => $formUid,
                     'language' => $language['uid'],
                     'returnUrl' => $request->getAttribute('normalizedParams')?->getRequestUri() ?? '',

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Storage;
+namespace BrainAppeal\FormPlus\Storage;
 
-use BrainAppeal\FormStorage\Service\FormStructureCache;
-use BrainAppeal\FormStorage\Service\LanguageResolver;
-use BrainAppeal\FormStorage\Service\StorageSettings;
-use BrainAppeal\FormStorage\Service\StructureReader;
-use BrainAppeal\FormStorage\Service\StructureWriter;
+use BrainAppeal\FormPlus\Service\FormStructureCache;
+use BrainAppeal\FormPlus\Service\LanguageResolver;
+use BrainAppeal\FormPlus\Service\StorageSettings;
+use BrainAppeal\FormPlus\Service\StructureReader;
+use BrainAppeal\FormPlus\Service\StructureWriter;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Utility\MathUtility;
@@ -27,7 +27,7 @@ use TYPO3\CMS\Form\Storage\StorageAdapterInterface;
  * (written here and by the DataHandler hook), so the core storage alone can still render the forms.
  *
  * Forms that still carry their complete definition in form_definition.configuration (legacy
- * JSON storage) are read from there until they are saved or converted (form-storage:convert).
+ * JSON storage) are read from there until they are saved or converted (form-plus:convert).
  */
 final readonly class StructuredDatabaseStorageAdapter implements StorageAdapterInterface
 {
@@ -65,7 +65,7 @@ final readonly class StructuredDatabaseStorageAdapter implements StorageAdapterI
         // EXT:form resolves adapter labels only against its own translation files, so the text is translated here
         $languageService = $GLOBALS['LANG'] ?? null;
         $description = $languageService instanceof LanguageService
-            ? $languageService->sL('LLL:EXT:brain_form_storage/Resources/Private/Language/locallang_db.xlf:storage.description')
+            ? $languageService->sL('LLL:EXT:brain_form_plus/Resources/Private/Language/locallang_db.xlf:storage.description')
             : '';
         return $description !== '' ? $description : 'Structured database storage (element records with translations)';
     }

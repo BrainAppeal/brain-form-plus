@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Hooks;
+namespace BrainAppeal\FormPlus\Hooks;
 
-use BrainAppeal\FormStorage\Repository\StructureRepository;
-use BrainAppeal\FormStorage\Service\FormStructureCache;
-use BrainAppeal\FormStorage\Service\JsonMirror;
-use BrainAppeal\FormStorage\Service\StructureWriter;
+use BrainAppeal\FormPlus\Repository\StructureRepository;
+use BrainAppeal\FormPlus\Service\FormStructureCache;
+use BrainAppeal\FormPlus\Service\JsonMirror;
+use BrainAppeal\FormPlus\Service\StructureWriter;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 
 /**

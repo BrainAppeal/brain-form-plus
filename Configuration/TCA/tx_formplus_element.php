@@ -1,6 +1,6 @@
 <?php
 
-$ll = 'LLL:EXT:brain_form_storage/Resources/Private/Language/locallang_db.xlf:';
+$ll = 'LLL:EXT:brain_form_plus/Resources/Private/Language/locallang_db.xlf:';
 $relation = static fn(string $label, string $foreignTable): array => [
     'label' => $label,
     'l10n_mode' => 'exclude',
@@ -90,7 +90,7 @@ return [
     ],
     'columns' => [
         'form_definition' => $relation($ll . 'element.form_definition', 'form_definition'),
-        'parent' => $relation($ll . 'element.parent', 'tx_formstorage_element'),
+        'parent' => $relation($ll . 'element.parent', 'tx_formplus_element'),
         'sorting' => [
             'label' => $ll . 'sorting',
             'l10n_mode' => 'exclude',
@@ -146,7 +146,7 @@ return [
                 'type' => 'select',
                 'renderType' => 'selectSingle',
                 'items' => [['label' => $ll . 'autocomplete.token.none', 'value' => '']],
-                'itemsProcFunc' => \BrainAppeal\FormStorage\Tca\AutocompleteTokenItems::class . '->items',
+                'itemsProcFunc' => \BrainAppeal\FormPlus\Tca\AutocompleteTokenItems::class . '->items',
                 'itemGroups' => [
                     'general' => $ll . 'autocomplete.group.general',
                     'name' => $ll . 'autocomplete.group.name',
@@ -171,7 +171,7 @@ return [
         ]) + ['displayCond' => [
             'AND' => [
                 'FIELD:type:IN:' . $autocompleteTypes,
-                'FIELD:autocomplete_token:IN:' . implode(',', \BrainAppeal\FormStorage\Mapping\AutocompleteAttribute::TOKENS_WITH_PURPOSE),
+                'FIELD:autocomplete_token:IN:' . implode(',', \BrainAppeal\FormPlus\Mapping\AutocompleteAttribute::TOKENS_WITH_PURPOSE),
             ],
         ]],
         'autocomplete_section' => [
@@ -182,7 +182,7 @@ return [
                 'AND' => [
                     'FIELD:type:IN:' . $autocompleteTypes,
                     'FIELD:autocomplete_token:REQ:true',
-                    'FIELD:autocomplete_token:!IN:on,off,' . implode(',', \BrainAppeal\FormStorage\Mapping\AutocompleteAttribute::TOKENS_WITHOUT_SECTION),
+                    'FIELD:autocomplete_token:!IN:on,off,' . implode(',', \BrainAppeal\FormPlus\Mapping\AutocompleteAttribute::TOKENS_WITHOUT_SECTION),
                 ],
             ],
             'config' => [
@@ -201,7 +201,7 @@ return [
             'AND' => [
                 'FIELD:type:IN:' . $autocompleteTypes,
                 'FIELD:autocomplete_token:REQ:true',
-                'FIELD:autocomplete_token:!IN:on,off,' . implode(',', \BrainAppeal\FormStorage\Mapping\AutocompleteAttribute::TOKENS_WITHOUT_TYPE),
+                'FIELD:autocomplete_token:!IN:on,off,' . implode(',', \BrainAppeal\FormPlus\Mapping\AutocompleteAttribute::TOKENS_WITHOUT_TYPE),
             ],
         ]],
         'configuration' => $json($ll . 'element.configuration'),

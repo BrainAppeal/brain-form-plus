@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Backend;
+namespace BrainAppeal\FormPlus\Backend;
 
-use BrainAppeal\FormStorage\Mapping\ElementMapper;
+use BrainAppeal\FormPlus\Mapping\ElementMapper;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 
 /**

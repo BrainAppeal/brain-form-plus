@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Service;
+namespace BrainAppeal\FormPlus\Service;
 
-use BrainAppeal\FormStorage\Mapping\ElementMapper;
-use BrainAppeal\FormStorage\Mapping\FinisherMapper;
-use BrainAppeal\FormStorage\Repository\StructureRepository;
+use BrainAppeal\FormPlus\Mapping\ElementMapper;
+use BrainAppeal\FormPlus\Mapping\FinisherMapper;
+use BrainAppeal\FormPlus\Repository\StructureRepository;
 
 /**
  * Builds a form definition array from the structured storage tables, optionally with language overlay.

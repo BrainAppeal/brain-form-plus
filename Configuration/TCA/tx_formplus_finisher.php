@@ -1,6 +1,6 @@
 <?php
 
-$ll = 'LLL:EXT:brain_form_storage/Resources/Private/Language/locallang_db.xlf:';
+$ll = 'LLL:EXT:brain_form_plus/Resources/Private/Language/locallang_db.xlf:';
 
 return [
     'ctrl' => [

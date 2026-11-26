@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Mapping;
+namespace BrainAppeal\FormPlus\Mapping;
 
 /**
- * Maps one EXT:form element array (as used in form definitions) to a tx_formstorage_element
+ * Maps one EXT:form element array (as used in form definitions) to a tx_formplus_element
  * row plus option and message rows, and back. Everything that has no dedicated column is kept
  * in the "configuration" JSON column so that the round trip is lossless.
  *
@@ -17,9 +17,9 @@ namespace BrainAppeal\FormStorage\Mapping;
  */
 final class ElementMapper
 {
-    public const TABLE = 'tx_formstorage_element';
-    public const TABLE_OPTION = 'tx_formstorage_option';
-    public const TABLE_MESSAGE = 'tx_formstorage_message';
+    public const TABLE = 'tx_formplus_element';
+    public const TABLE_OPTION = 'tx_formplus_option';
+    public const TABLE_MESSAGE = 'tx_formplus_message';
 
     /** Columns that may be translated (overlaid in the frontend when not empty) */
     public const TRANSLATABLE_COLUMNS = [

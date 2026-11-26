@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Service;
+namespace BrainAppeal\FormPlus\Service;
 
-use BrainAppeal\FormStorage\Repository\StructureRepository;
+use BrainAppeal\FormPlus\Repository\StructureRepository;
 use Doctrine\DBAL\ParameterType;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Form\Domain\DTO\FormData;

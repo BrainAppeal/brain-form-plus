@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Translation;
+namespace BrainAppeal\FormPlus\Translation;
 
-use BrainAppeal\FormStorage\Mapping\ElementMapper;
-use BrainAppeal\FormStorage\Mapping\FinisherMapper;
-use BrainAppeal\FormStorage\Repository\StructureRepository;
-use BrainAppeal\FormStorage\Service\FormStructureCache;
+use BrainAppeal\FormPlus\Mapping\ElementMapper;
+use BrainAppeal\FormPlus\Mapping\FinisherMapper;
+use BrainAppeal\FormPlus\Repository\StructureRepository;
+use BrainAppeal\FormPlus\Service\FormStructureCache;
 
 /**
  * High level API to translate a stored form: addresses elements by identifier, options by value,

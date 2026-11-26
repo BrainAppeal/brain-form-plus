@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Mapping;
+namespace BrainAppeal\FormPlus\Mapping;
 
 /**
- * Composes the HTML "autocomplete" attribute from the four parts stored in tx_formstorage_element
+ * Composes the HTML "autocomplete" attribute from the four parts stored in tx_formplus_element
  * (token, section, type, purpose; the same split powermail uses) and parses it back.
  *
  * Rules follow https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill:

@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Tca;
+namespace BrainAppeal\FormPlus\Tca;
 
-use BrainAppeal\FormStorage\Mapping\AutocompleteAttribute;
+use BrainAppeal\FormPlus\Mapping\AutocompleteAttribute;
 
 /**
- * Select items of tx_formstorage_element.autocomplete_token: all autofill field tokens grouped
+ * Select items of tx_formplus_element.autocomplete_token: all autofill field tokens grouped
  * as in powermail; the form root (type Form) only accepts "on"/"off".
  */
 final class AutocompleteTokenItems
 {
-    private const LL = 'LLL:EXT:brain_form_storage/Resources/Private/Language/locallang_db.xlf:autocomplete.token.';
+    private const LL = 'LLL:EXT:brain_form_plus/Resources/Private/Language/locallang_db.xlf:autocomplete.token.';
 
     /**
      * @param array{items: list<array{label: string, value: string|int, icon?: string, group?: string}>, row: array<string, mixed>} $parameters

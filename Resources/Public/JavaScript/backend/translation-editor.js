@@ -1,5 +1,5 @@
 /**
- * Module: @brainappeal/form-storage/backend/translation-editor.js
+ * Module: @brainappeal/form-plus/backend/translation-editor.js
  *
  * Translation editor of a stored form: renders the translatable texts of all elements (in the
  * order of the form editor), their options and validation messages and the finishers next to
@@ -17,10 +17,10 @@ import Notification from '@typo3/backend/notification.js';
 import Modal from '@typo3/backend/modal.js';
 import '@typo3/backend/element/icon-element.js';
 
-const TABLE_ELEMENT = 'tx_formstorage_element';
-const TABLE_OPTION = 'tx_formstorage_option';
-const TABLE_MESSAGE = 'tx_formstorage_message';
-const TABLE_FINISHER = 'tx_formstorage_finisher';
+const TABLE_ELEMENT = 'tx_formplus_element';
+const TABLE_OPTION = 'tx_formplus_option';
+const TABLE_MESSAGE = 'tx_formplus_message';
+const TABLE_FINISHER = 'tx_formplus_finisher';
 
 const SELECTORS = {
   editor: '[data-identifier="translationEditor"]',
@@ -29,8 +29,8 @@ const SELECTORS = {
   closeButton: '[data-identifier="closeButton"]',
   languageSwitch: '[data-identifier="languageSwitch"]',
   target: '[data-translation-target]',
-  field: '.formstorage-translate-field',
-  element: '.formstorage-translate-element',
+  field: '.formplus-translate-field',
+  element: '.formplus-translate-element',
 };
 
 class TranslationEditor {
@@ -164,30 +164,30 @@ class TranslationEditor {
     const elements = this.data.elements;
     const hasContent = elements.some((element) => this.elementHasContent(element)) || this.data.finishers.some((finisher) => finisher.fields.length > 0);
     render(html`
-      <div class="formstorage-translate-layout">
-        <aside class="formstorage-translate-sidebar">
-          <div class="formstorage-translate-languages">
-            <div class="formstorage-translate-language">
+      <div class="formplus-translate-layout">
+        <aside class="formplus-translate-sidebar">
+          <div class="formplus-translate-languages">
+            <div class="formplus-translate-language">
               <typo3-backend-icon identifier="${this.data.sourceLanguage.flagIcon}" size="small"></typo3-backend-icon>
               <span>${this.data.sourceLanguage.title}</span>
               <small>${this.labels['editor.sourceLanguage']}</small>
             </div>
             <typo3-backend-icon identifier="actions-arrow-right" size="small"></typo3-backend-icon>
-            <div class="formstorage-translate-language formstorage-translate-language-target">
+            <div class="formplus-translate-language formplus-translate-language-target">
               <typo3-backend-icon identifier="${this.data.language.flagIcon}" size="small"></typo3-backend-icon>
               <span>${this.data.language.title}</span>
               <small>${this.labels['editor.targetLanguage']}</small>
             </div>
           </div>
-          <div class="formstorage-translate-progress" data-identifier="progress">
+          <div class="formplus-translate-progress" data-identifier="progress">
             <div class="progress"><div class="progress-bar" role="progressbar" data-identifier="progressBar"></div></div>
             <small data-identifier="progressText"></small>
           </div>
-          <h3 class="formstorage-translate-sidebar-title">${this.labels['editor.structure']}</h3>
-          <ul class="formstorage-translate-tree" data-identifier="tree">
+          <h3 class="formplus-translate-sidebar-title">${this.labels['editor.structure']}</h3>
+          <ul class="formplus-translate-tree" data-identifier="tree">
             ${elements.map((element) => this.renderTreeItem(element))}
             ${this.data.finishers.length > 0 ? html`
-              <li class="formstorage-translate-tree-group">
+              <li class="formplus-translate-tree-group">
                 <typo3-backend-icon identifier="form-finisher" size="small"></typo3-backend-icon>
                 <span>${this.labels['editor.finishers']}</span>
               </li>
@@ -204,9 +204,9 @@ class TranslationEditor {
             ` : nothing}
           </ul>
         </aside>
-        <main class="formstorage-translate-main">
-          <div class="formstorage-translate-toolbar">
-            <div class="formstorage-translate-toolbar-search">
+        <main class="formplus-translate-main">
+          <div class="formplus-translate-toolbar">
+            <div class="formplus-translate-toolbar-search">
               <typo3-backend-icon identifier="actions-search" size="small"></typo3-backend-icon>
               <input type="search" class="form-control form-control-sm" placeholder="${this.labels['editor.search']}" data-identifier="search" autocomplete="off">
             </div>
@@ -214,12 +214,12 @@ class TranslationEditor {
               <button type="button" class="btn btn-default active" data-filter="all">${this.labels['editor.filter.all']}</button>
               <button type="button" class="btn btn-default" data-filter="untranslated">${this.labels['editor.filter.untranslated']}</button>
             </div>
-            <small class="formstorage-translate-toolbar-hint text-body-secondary">${this.labels['editor.fallbackHint']}</small>
+            <small class="formplus-translate-toolbar-hint text-body-secondary">${this.labels['editor.fallbackHint']}</small>
           </div>
-          <div class="formstorage-translate-content" data-identifier="content">
+          <div class="formplus-translate-content" data-identifier="content">
             ${hasContent ? this.renderElements(elements) : html`<div class="callout callout-info">${this.labels['editor.nothingToTranslate']}</div>`}
             ${this.renderFinishers()}
-            <div class="callout callout-info formstorage-translate-no-matches" data-identifier="noMatches" hidden>${this.labels['editor.noMatches']}</div>
+            <div class="callout callout-info formplus-translate-no-matches" data-identifier="noMatches" hidden>${this.labels['editor.noMatches']}</div>
           </div>
         </main>
       </div>
@@ -235,16 +235,16 @@ class TranslationEditor {
       return nothing;
     }
     const classes = {
-      'formstorage-translate-tree-item': true,
-      'formstorage-translate-tree-page': !!element.isPage,
-      'formstorage-translate-tree-root': !!element.isRoot,
+      'formplus-translate-tree-item': true,
+      'formplus-translate-tree-page': !!element.isPage,
+      'formplus-translate-tree-root': !!element.isRoot,
     };
     return html`
       <li class="${classMap(classes)}" style="--depth: ${Math.max(0, (element.depth ?? 1) - 1)}" data-tree-target="${element.uid}">
-        <button type="button" class="formstorage-translate-tree-button" title="${this.labels['editor.jumpTo']}: ${element.identifier}">
+        <button type="button" class="formplus-translate-tree-button" title="${this.labels['editor.jumpTo']}: ${element.identifier}">
           <typo3-backend-icon identifier="${element.icon}" size="small"></typo3-backend-icon>
-          <span class="formstorage-translate-tree-label">${element.isRoot ? this.labels['editor.form'] : element.title}</span>
-          <span class="formstorage-translate-tree-count" data-count-for="${element.uid}"></span>
+          <span class="formplus-translate-tree-label">${element.isRoot ? this.labels['editor.form'] : element.title}</span>
+          <span class="formplus-translate-tree-count" data-count-for="${element.uid}"></span>
         </button>
       </li>
     `;
@@ -255,7 +255,7 @@ class TranslationEditor {
     for (const element of elements) {
       if (element.isPage) {
         parts.push(html`
-          <h2 class="formstorage-translate-page-title" id="fst-page-${element.uid}">
+          <h2 class="formplus-translate-page-title" id="formplus-page-${element.uid}">
             <typo3-backend-icon identifier="${element.icon}" size="small"></typo3-backend-icon>
             <span>${element.title}</span>
             <small class="text-body-secondary">${element.typeLabel}</small>
@@ -273,24 +273,24 @@ class TranslationEditor {
     const searchIndex = [element.title, element.identifier, element.typeLabel].join(' ').toLowerCase();
     const depth = element.isRoot || element.isPage ? 0 : Math.max(0, element.depth - 2);
     return html`
-      <section class="formstorage-translate-element" id="fst-el-${element.uid}" data-element="${element.uid}" data-search="${searchIndex}" style="--depth: ${depth}">
-        <header class="formstorage-translate-element-header">
+      <section class="formplus-translate-element" id="formplus-el-${element.uid}" data-element="${element.uid}" data-search="${searchIndex}" style="--depth: ${depth}">
+        <header class="formplus-translate-element-header">
           <typo3-backend-icon identifier="${element.icon}" size="small"></typo3-backend-icon>
-          <span class="formstorage-translate-element-title">${element.isRoot ? this.labels['editor.form'] : element.title}</span>
-          <code class="formstorage-translate-element-identifier">${element.identifier}</code>
+          <span class="formplus-translate-element-title">${element.isRoot ? this.labels['editor.form'] : element.title}</span>
+          <code class="formplus-translate-element-identifier">${element.identifier}</code>
           <span class="badge badge-secondary">${element.typeLabel}</span>
-          <span class="formstorage-translate-element-count" data-count-for="${element.uid}"></span>
+          <span class="formplus-translate-element-count" data-count-for="${element.uid}"></span>
         </header>
-        <div class="formstorage-translate-fields">
+        <div class="formplus-translate-fields">
           ${element.fields.map((field) => this.renderField(this.describeField(TABLE_ELEMENT, element.uid, field)))}
           ${element.options.length > 0 ? html`
-            <h4 class="formstorage-translate-group-title">${this.labels['editor.options']}</h4>
+            <h4 class="formplus-translate-group-title">${this.labels['editor.options']}</h4>
             ${element.options.map((option) => option.fields.map((field) => this.renderField(
               this.describeField(TABLE_OPTION, option.uid, field, this.labels['editor.option'] + ' ' + option.value)
             )))}
           ` : nothing}
           ${element.messages.length > 0 ? html`
-            <h4 class="formstorage-translate-group-title">${this.labels['editor.messages']}</h4>
+            <h4 class="formplus-translate-group-title">${this.labels['editor.messages']}</h4>
             ${element.messages.map((message) => message.fields.map((field) => this.renderField(
               this.describeField(TABLE_MESSAGE, message.uid, field, this.labels['editor.message'] + ' (' + this.labels['editor.errorCode'] + ' ' + message.code + ')')
             )))}
@@ -306,19 +306,19 @@ class TranslationEditor {
       return nothing;
     }
     return html`
-      <h2 class="formstorage-translate-page-title" id="fst-finishers">
+      <h2 class="formplus-translate-page-title" id="formplus-finishers">
         <typo3-backend-icon identifier="form-finisher" size="small"></typo3-backend-icon>
         <span>${this.labels['editor.finishers']}</span>
       </h2>
       ${finishers.map((finisher) => html`
-        <section class="formstorage-translate-element" id="fst-el-finisher-${finisher.uid}" data-element="finisher-${finisher.uid}" data-search="${(finisher.label + ' ' + finisher.identifier).toLowerCase()}" style="--depth: 0">
-          <header class="formstorage-translate-element-header">
+        <section class="formplus-translate-element" id="formplus-el-finisher-${finisher.uid}" data-element="finisher-${finisher.uid}" data-search="${(finisher.label + ' ' + finisher.identifier).toLowerCase()}" style="--depth: 0">
+          <header class="formplus-translate-element-header">
             <typo3-backend-icon identifier="${finisher.icon}" size="small"></typo3-backend-icon>
-            <span class="formstorage-translate-element-title">${finisher.label}</span>
-            <code class="formstorage-translate-element-identifier">${finisher.identifier}</code>
-            <span class="formstorage-translate-element-count" data-count-for="finisher-${finisher.uid}"></span>
+            <span class="formplus-translate-element-title">${finisher.label}</span>
+            <code class="formplus-translate-element-identifier">${finisher.identifier}</code>
+            <span class="formplus-translate-element-count" data-count-for="finisher-${finisher.uid}"></span>
           </header>
-          <div class="formstorage-translate-fields">
+          <div class="formplus-translate-fields">
             ${finisher.fields.map((field) => this.renderField(this.describeField(TABLE_FINISHER, finisher.uid, field)))}
           </div>
         </section>
@@ -328,12 +328,12 @@ class TranslationEditor {
 
   renderField(field) {
     return html`
-      <div class="formstorage-translate-field" data-key="${field.key}" data-kind="${field.kind}">
-        <div class="formstorage-translate-field-label">${field.label}</div>
-        <div class="formstorage-translate-field-source" lang="">
+      <div class="formplus-translate-field" data-key="${field.key}" data-kind="${field.kind}">
+        <div class="formplus-translate-field-label">${field.label}</div>
+        <div class="formplus-translate-field-source" lang="">
           ${this.renderSource(field)}
         </div>
-        <div class="formstorage-translate-field-actions">
+        <div class="formplus-translate-field-actions">
           <button type="button" class="btn btn-default btn-sm" data-action="copy" data-key="${field.key}" title="${this.labels['editor.copySource']}">
             <typo3-backend-icon identifier="actions-arrow-right" size="small"></typo3-backend-icon>
           </button>
@@ -341,7 +341,7 @@ class TranslationEditor {
             <typo3-backend-icon identifier="actions-close" size="small"></typo3-backend-icon>
           </button>
         </div>
-        <div class="formstorage-translate-field-target" data-target-wrapper="${field.key}">
+        <div class="formplus-translate-field-target" data-target-wrapper="${field.key}">
           ${this.renderTarget(field)}
         </div>
       </div>
@@ -350,9 +350,9 @@ class TranslationEditor {
 
   renderSource(field) {
     if (field.kind === 'richtext') {
-      return html`<div class="formstorage-translate-source-html">${unsafeHTML(DOMPurify.sanitize(field.source))}</div>`;
+      return html`<div class="formplus-translate-source-html">${unsafeHTML(DOMPurify.sanitize(field.source))}</div>`;
     }
-    return html`<div class="formstorage-translate-source-text">${field.source}</div>`;
+    return html`<div class="formplus-translate-source-text">${field.source}</div>`;
   }
 
   renderTarget(field) {
@@ -493,7 +493,7 @@ class TranslationEditor {
 
   jumpTo(elementId) {
     const element = this.container.querySelector('[data-element="' + CSS.escape(String(elementId)) + '"]')
-      || this.container.querySelector('#fst-page-' + CSS.escape(String(elementId)));
+      || this.container.querySelector('#formplus-page-' + CSS.escape(String(elementId)));
     if (!element) {
       return;
     }
@@ -606,11 +606,11 @@ class TranslationEditor {
         visible++;
       }
     });
-    this.container.querySelectorAll('.formstorage-translate-page-title').forEach((title) => {
+    this.container.querySelectorAll('.formplus-translate-page-title').forEach((title) => {
       // hide page titles without any visible element until the next title
       let sibling = title.nextElementSibling;
       let hasVisible = false;
-      while (sibling && !sibling.classList.contains('formstorage-translate-page-title')) {
+      while (sibling && !sibling.classList.contains('formplus-translate-page-title')) {
         if (sibling.matches(SELECTORS.element) && !sibling.hidden) {
           hasVisible = true;
           break;
@@ -642,7 +642,7 @@ class TranslationEditor {
     this.saving = true;
     this.container.classList.add('is-saving');
     try {
-      const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.form_storage_translate_save).post(
+      const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.form_plus_translate_save).post(
         JSON.stringify({ form: this.data.form.uid, language: this.data.language.uid, records }),
         { headers: { 'Content-Type': 'application/json' } }
       );

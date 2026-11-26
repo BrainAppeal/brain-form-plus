@@ -1,6 +1,6 @@
 <?php
 
-$ll = 'LLL:EXT:brain_form_storage/Resources/Private/Language/locallang_db.xlf:';
+$ll = 'LLL:EXT:brain_form_plus/Resources/Private/Language/locallang_db.xlf:';
 
 return [
     'ctrl' => [
@@ -8,7 +8,7 @@ return [
         'label' => 'message',
         'label_alt' => 'code',
         'label_alt_force' => true,
-        'label_userFunc' => \BrainAppeal\FormStorage\Backend\RecordTitle::class . '->messageTitle',
+        'label_userFunc' => \BrainAppeal\FormPlus\Backend\RecordTitle::class . '->messageTitle',
         'tstamp' => 'tstamp',
         'crdate' => 'crdate',
         'delete' => 'deleted',
@@ -34,7 +34,7 @@ return [
             'config' => [
                 'type' => 'select',
                 'renderType' => 'selectSingle',
-                'foreign_table' => 'tx_formstorage_element',
+                'foreign_table' => 'tx_formplus_element',
                 'items' => [['label' => '', 'value' => 0]],
                 'default' => 0,
                 'readOnly' => true,

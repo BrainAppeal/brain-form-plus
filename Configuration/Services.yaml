@@ -4,32 +4,32 @@ services:
     autoconfigure: true
     public: false
 
-  BrainAppeal\FormStorage\:
+  BrainAppeal\FormPlus\:
     resource: '../Classes/*'
 
-  BrainAppeal\FormStorage\Storage\StructuredDatabaseStorageAdapter:
+  BrainAppeal\FormPlus\Storage\StructuredDatabaseStorageAdapter:
     decorates: TYPO3\CMS\Form\Storage\DatabaseStorageAdapter
     arguments:
       $inner: '@.inner'
 
-  cache.brain_form_storage:
+  cache.brain_form_plus:
     class: TYPO3\CMS\Core\Cache\Frontend\FrontendInterface
     factory: ['@TYPO3\CMS\Core\Cache\CacheManager', 'getCache']
-    arguments: ['brain_form_storage']
+    arguments: ['brain_form_plus']
 
-  BrainAppeal\FormStorage\Service\FormStructureCache:
+  BrainAppeal\FormPlus\Service\FormStructureCache:
     arguments:
-      $cache: '@cache.brain_form_storage'
+      $cache: '@cache.brain_form_plus'
 
-  BrainAppeal\FormStorage\Hooks\DataHandlerHook:
+  BrainAppeal\FormPlus\Hooks\DataHandlerHook:
     public: true
 
-  BrainAppeal\FormStorage\Controller\TranslateController:
+  BrainAppeal\FormPlus\Controller\TranslateController:
     public: true
 
-  BrainAppeal\FormStorage\Command\ConvertCommand:
+  BrainAppeal\FormPlus\Command\ConvertCommand:
     tags:
       - name: console.command
-        command: 'form-storage:convert'
+        command: 'form-plus:convert'
         description: 'Convert EXT:form database definitions between JSON blob and structured storage'
         schedulable: false

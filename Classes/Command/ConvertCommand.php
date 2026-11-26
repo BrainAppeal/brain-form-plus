@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Command;
+namespace BrainAppeal\FormPlus\Command;
 
-use BrainAppeal\FormStorage\Repository\StructureRepository;
-use BrainAppeal\FormStorage\Service\FormStructureCache;
-use BrainAppeal\FormStorage\Service\StorageSettings;
-use BrainAppeal\FormStorage\Service\StructureReader;
-use BrainAppeal\FormStorage\Service\StructureWriter;
+use BrainAppeal\FormPlus\Repository\StructureRepository;
+use BrainAppeal\FormPlus\Service\FormStructureCache;
+use BrainAppeal\FormPlus\Service\StorageSettings;
+use BrainAppeal\FormPlus\Service\StructureReader;
+use BrainAppeal\FormPlus\Service\StructureWriter;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;

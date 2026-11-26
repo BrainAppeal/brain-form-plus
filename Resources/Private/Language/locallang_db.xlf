@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xliff version="1.0" xmlns="urn:oasis:names:tc:xliff:document:1.1">
-	<file source-language="en" datatype="plaintext" original="EXT:brain_form_storage/Resources/Private/Language/locallang_db.xlf" date="2026-11-21T12:00:00Z" product-name="brain_form_storage">
+	<file source-language="en" datatype="plaintext" original="EXT:brain_form_plus/Resources/Private/Language/locallang_db.xlf" date="2026-11-21T12:00:00Z" product-name="brain_form_plus">
 		<header/>
 		<body>
 			<trans-unit id="element"><source>Form element</source></trans-unit>
@@ -37,7 +37,7 @@
 			<trans-unit id="finisher.subject"><source>Subject</source></trans-unit>
 			<trans-unit id="finisher.message"><source>Message</source></trans-unit>
 			<trans-unit id="finisher.options"><source>Further options (JSON)</source></trans-unit>
-			<trans-unit id="storage.description"><source>Structured database storage (element records with translations)</source></trans-unit>
+			<trans-unit id="storage.description"><source>Form Plus: translatable form records (database)</source></trans-unit>
 			<trans-unit id="translate.button"><source>Translate</source></trans-unit>
 			<trans-unit id="translate.button.title"><source>Edit the translations of this form (labels, placeholders, descriptions, options, error messages, mail texts)</source></trans-unit>
 			<trans-unit id="translate.group.existing"><source>Edit translation</source></trans-unit>
@@ -47,7 +47,7 @@
 			<trans-unit id="translate.error.noFormAccess"><source>You are not allowed to edit this form.</source></trans-unit>
 			<trans-unit id="translate.error.noTableAccess"><source>You are not allowed to modify records of table "%s". Please ask an administrator to grant access to the form storage tables.</source></trans-unit>
 			<trans-unit id="translate.error.noLanguageAccess"><source>The requested language is not available for this form or you are not allowed to edit it.</source></trans-unit>
-			<trans-unit id="translate.error.noStructure"><source>This form has no structured records yet. Save it once in the form editor or run "form-storage:convert".</source></trans-unit>
+			<trans-unit id="translate.error.noStructure"><source>This form has no structured records yet. Save it once in the form editor or run "form-plus:convert".</source></trans-unit>
 			<trans-unit id="translate.error.localizeFailed"><source>The translation records could not be created: %s</source></trans-unit>
 			<trans-unit id="element.tab.settings"><source>Settings</source></trans-unit>
 			<trans-unit id="element.mandatory"><source>Mandatory field</source></trans-unit>

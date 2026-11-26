@@ -1,11 +1,11 @@
 /**
- * Module: @brainappeal/form-storage/backend/form-editor/view-model.js
+ * Module: @brainappeal/form-plus/backend/form-editor/view-model.js
  *
  * Additional view model of the form editor (registered via
  * formEditor.dynamicJavaScriptModules.additionalViewModelModules): renders the inspector editor
  * "Inspector-AutocompleteEditor", which composes the HTML autocomplete attribute of a form element
  * ("[section-*] [billing|shipping] [home|work|mobile|fax|pager] token") from four controls.
- * The rules mirror BrainAppeal\FormStorage\Mapping\AutocompleteAttribute.
+ * The rules mirror BrainAppeal\FormPlus\Mapping\AutocompleteAttribute.
  */
 import * as Helper from '@typo3/form/backend/form-editor/helper.js';
 

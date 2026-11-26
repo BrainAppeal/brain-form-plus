@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace BrainAppeal\FormStorage\Mapping;
+namespace BrainAppeal\FormPlus\Mapping;
 
 /**
- * Maps one finisher definition to a tx_formstorage_finisher row and back.
+ * Maps one finisher definition to a tx_formplus_finisher row and back.
  * "subject" and "message" options get own (translatable) columns, all other options stay JSON.
  */
 final class FinisherMapper
 {
-    public const TABLE = 'tx_formstorage_finisher';
+    public const TABLE = 'tx_formplus_finisher';
 
     public const TRANSLATABLE_COLUMNS = ['subject', 'message'];
 
