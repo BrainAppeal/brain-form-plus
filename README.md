@@ -20,6 +20,9 @@ Form Plus adds both to the form module:
 * **Element settings in the form editor.** "CSS classes" on every element, the form and its
   steps, and an "Autocomplete (autofill)" editor with all autofill tokens, purpose, address type
   and section – also on element types where the core offers only a few tokens or none at all.
+* **Conditional mandatory fields.** A checkbox, radio button or select decides which mandatory
+  fields really have to be filled in ("phone is only mandatory if a callback is requested"),
+  validated on the server and switched in the browser.
 * **powermail migration.** Together with [brain_powermail2form](https://www.brain-appeal.com/)
   translated powermail forms are migrated including their translations.
 
@@ -98,6 +101,56 @@ never contain them.
 Rendering of the CSS classes requires templates that output `properties.cssClass` /
 `renderingOptions.cssClass` (the core templates ignore unknown properties). The Academic Hero
 sitepackage does this for all element types.
+
+## Conditional mandatory fields
+
+The value of a choice element (checkbox, multi checkbox, radio button, select) decides which of
+the *affected* mandatory elements stay mandatory. The rules are a rendering option of the form,
+usually configured once for all forms in a form set (the structure of
+`plugin.tx_powermail.settings.setup.conditionalMandatoryFields` of EXT:brain_powermail):
+
+```yaml
+prototypes:
+  standard:
+    formElementsDefinition:
+      Form:
+        renderingOptions:
+          conditionalMandatoryFields:
+            # the key can be picked arbitrarily
+            locality:
+              # identifier of the choice element
+              field: type-of-locality
+              # mandatory elements that can become optional
+              affectedFields: [address, zip, city]
+              map:
+                # value "local": address and zip stay mandatory, city is optional
+                local: [address, zip]
+                # value "online": none of the affected fields is mandatory
+                online: []
+                # all other values
+                __default: [address, zip, city]
+          # optional: selector of the wrapper of a field that contains the required mark
+          conditionalMandatoryWrapperSelector: '.form-group'
+```
+
+* A rule applies to every form that contains elements with these identifiers. A single form can
+  override the option in its definition (`renderingOptions.conditionalMandatoryFields`) or via
+  `plugin.tx_form.settings.formDefinitionOverrides`.
+* The affected elements are regular mandatory fields ("Field required" in the form editor).
+  Elements that are not mandatory are never made mandatory by a rule.
+* Without a value (unchecked checkbox, nothing selected) the map entry `0` is used, then
+  `__default`; without both, none of the affected fields is mandatory. For multi value elements
+  a field is mandatory if one of the selected values requires it.
+* Server: `ConditionalMandatoryListener` removes the `NotEmpty` validators of the fields that
+  are not mandatory for the submitted value before the step is validated (the choice element
+  may belong to a previous step).
+* Browser: the fields are rendered as mandatory fields; `conditional-mandatory.js` (added
+  automatically when a rule matches the current step) toggles `required`, `aria-required` and
+  the required mark (`fieldProperties.requiredMarkClassAttribute`, looked up in the label, the
+  legend of the fieldset or the configured wrapper) and dispatches the event
+  `ba-toggle-mandatory-field` (`detail.isRequired`) on the form controls, so custom client side
+  validations can follow. Choice element and affected fields have to be on the same step for
+  this; otherwise only the server side validation applies.
 
 ## How it works
 
