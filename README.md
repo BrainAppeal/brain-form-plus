@@ -216,6 +216,25 @@ list of the mail (element variants in the form set, as for the core mail finishe
 
 Not supported yet: overriding the finisher settings in the form plugin (FlexForm).
 
+## Storing submissions
+
+Form Plus does not store submissions itself (except the pending double opt-in). Use
+[form_to_database](https://github.com/liquidlight/typo3-form-to-database)
+(`composer req liquidlight/typo3-form-to-database`) for that: its finisher "Save the mail to
+the Database" stores every submission, a backend module lists them per form with CSV/PDF
+export, and a command deletes old results.
+
+* Together with the double opt-in, place its finisher **after** the double opt-in finisher to
+  store confirmed submissions only (before it: every submission, confirmed or not). After the
+  confirmation the form values, uploaded files included, are restored in the same types as in a
+  direct submission.
+* `brain_powermail2form` adds the finisher to migrated forms when form_to_database is
+  installed (powermail stored every mail).
+
+Tested with form_to_database 6.1 (TYPO3 14.3): results module, CSV export, saving forms in the
+form editor (its field history is kept in the rendering options of the form) and the
+combination with the double opt-in.
+
 ## How it works
 
 EXT:form stores database forms as one JSON blob in `form_definition.configuration`. Form Plus

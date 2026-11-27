@@ -9,7 +9,8 @@
     "typo3/cms-form": "^14.3"
   },
   "suggest": {
-    "brainappeal/brain-powermail2form": "Migrates powermail forms including their translations into the structured storage"
+    "brainappeal/brain-powermail2form": "Migrates powermail forms including their translations into the structured storage",
+    "liquidlight/typo3-form-to-database": "Stores the submissions of a form in the database (backend module with CSV/PDF export, automatic deletion)"
   },
   "authors": [
     {

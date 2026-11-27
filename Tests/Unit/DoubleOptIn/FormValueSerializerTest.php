@@ -8,8 +8,10 @@ use BrainAppeal\FormPlus\DoubleOptIn\FormValueSerializer;
 use BrainAppeal\FormPlus\DoubleOptIn\OptInRepository;
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Resource\File;
+use TYPO3\CMS\Core\Resource\FileReference as CoreFileReference;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\Resource\ResourceStorage;
+use TYPO3\CMS\Extbase\Domain\Model\FileReference;
 use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
 
 final class FormValueSerializerTest extends TestCase
@@ -38,18 +40,24 @@ final class FormValueSerializerTest extends TestCase
         self::assertArrayNotHasKey('unsupported', $restored);
     }
 
-    public function testUploadedFilesAreReferencedByTheirCombinedIdentifier(): void
+    public function testUploadedFilesAreRestoredAsFileReferencesOfExtForm(): void
     {
         $storage = $this->createStub(ResourceStorage::class);
         $storage->method('getUid')->willReturn(1);
         $file = $this->createStub(File::class);
         $file->method('getStorage')->willReturn($storage);
         $file->method('getIdentifier')->willReturn('/user_upload/cv.pdf');
+        $file->method('getUid')->willReturn(42);
+        $coreFileReference = $this->createStub(CoreFileReference::class);
         $resourceFactory = $this->createMock(ResourceFactory::class);
         $resourceFactory->expects(self::exactly(2))
             ->method('getFileObjectFromCombinedIdentifier')
             ->with('1:/user_upload/cv.pdf')
             ->willReturn($file);
+        $resourceFactory->expects(self::exactly(2))
+            ->method('createFileReferenceObject')
+            ->with(self::callback(static fn(array $data): bool => $data['uid_local'] === 42))
+            ->willReturn($coreFileReference);
         $serializer = new FormValueSerializer($resourceFactory);
         $files = new ObjectStorage();
         $files->attach($file);
@@ -57,7 +65,9 @@ final class FormValueSerializerTest extends TestCase
         $serialized = $serializer->serialize(['cv' => $file, 'attachments' => $files]);
         $restored = $serializer->unserialize(json_decode(json_encode($serialized, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR));
 
-        self::assertSame($file, $restored['cv']);
+        self::assertSame(['__formPlusType' => 'file', 'identifier' => '1:/user_upload/cv.pdf'], $serialized['cv']);
+        self::assertInstanceOf(FileReference::class, $restored['cv']);
+        self::assertSame($coreFileReference, $restored['cv']->getOriginalResource());
         self::assertInstanceOf(ObjectStorage::class, $restored['attachments']);
         self::assertCount(1, $restored['attachments']);
     }

@@ -4,18 +4,22 @@ declare(strict_types=1);
 
 namespace BrainAppeal\FormPlus\DoubleOptIn;
 
+use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\FileInterface;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
+use TYPO3\CMS\Core\Utility\StringUtility;
 use TYPO3\CMS\Extbase\Domain\Model\FileReference;
 use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
+use TYPO3\CMS\Form\Mvc\Property\TypeConverter\PseudoFileReference;
 
 /**
  * Converts the values of a submitted form to JSON compatible data and back, so a submission
  * can be stored until the double opt-in is confirmed.
  *
  * Scalars and arrays are kept as they are. Uploaded files (already stored in the file storage
- * by EXT:form) are referenced by their combined identifier, dates by their ISO 8601 notation.
- * Other objects cannot be restored and are dropped.
+ * by EXT:form) are referenced by their combined identifier and restored as the same kind of
+ * file reference EXT:form creates for an upload, so finishers get the types they expect.
+ * Dates are stored in ISO 8601 notation. Other objects cannot be restored and are dropped.
  */
 final readonly class FormValueSerializer
 {
@@ -122,16 +126,31 @@ final readonly class FormValueSerializer
         return $result;
     }
 
-    private function getFile(string $combinedIdentifier): ?FileInterface
+    /**
+     * File reference as created by EXT:form for an uploaded file
+     * (UploadedFileReferenceConverter::createFileReferenceFromFalFileObject()).
+     */
+    private function getFile(string $combinedIdentifier): ?FileReference
     {
         if ($combinedIdentifier === '') {
             return null;
         }
         try {
-            return $this->resourceFactory->getFileObjectFromCombinedIdentifier($combinedIdentifier);
+            $file = $this->resourceFactory->getFileObjectFromCombinedIdentifier($combinedIdentifier);
         } catch (\Exception) {
             // the file was removed in the meantime
             return null;
         }
+        if (!$file instanceof File) {
+            return null;
+        }
+        $fileReference = new PseudoFileReference();
+        $fileReference->setOriginalResource($this->resourceFactory->createFileReferenceObject([
+            'uid_local' => $file->getUid(),
+            'uid_foreign' => StringUtility::getUniqueId('NEW_'),
+            'uid' => StringUtility::getUniqueId('NEW_'),
+            'crop' => null,
+        ]));
+        return $fileReference;
     }
 }
