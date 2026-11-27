@@ -1,9 +1,17 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
 <f:comment>
     Text shown instead of the form by the DoubleOptIn finisher.
-    status: pending (form submitted, mail sent), alreadyConfirmed, expired or invalid (confirmation link cannot be used)
+    status: pending (form submitted, mail sent), confirmationRequired (link opened, finisher option
+            "confirmWithButton": the user confirms with a button), alreadyConfirmed, expired or invalid
+            (confirmation link cannot be used)
 </f:comment>
-<div id="{form.identifier}" class="form-double-opt-in form-double-opt-in-{status}"{f:if(condition: '{status} != \'pending\'', then: ' role="alert"')}>
+<div id="{form.identifier}" class="form-double-opt-in form-double-opt-in-{status}"{f:if(condition: '{status} != \'pending\' && {status} != \'confirmationRequired\'', then: ' role="alert"')}>
     {message -> f:sanitize.html() -> f:transform.html()}
+    <f:if condition="{status} == 'confirmationRequired'">
+        <form action="{confirmationUrl}#{form.identifier}" method="post" class="form-double-opt-in-confirm">
+            <input type="hidden" name="{confirmationParameter}" value="1"/>
+            <button type="submit" class="btn btn-primary"><f:translate key="LLL:EXT:brain_form_plus/Resources/Private/Language/locallang.xlf:doubleOptIn.confirmButton"/></button>
+        </form>
+    </f:if>
 </div>
 </html>

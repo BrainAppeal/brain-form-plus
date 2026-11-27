@@ -143,6 +143,12 @@
 			<trans-unit id="optin.confirmed"><source>Confirmed</source></trans-unit>
 			<trans-unit id="optin.form_values"><source>Form values (removed after the confirmation)</source></trans-unit>
 			<trans-unit id="finisher.pending_message"><source>Text after submitting (double opt-in)</source></trans-unit>
+			<trans-unit id="tt_content.finishersDefinition.DoubleOptIn.label"><source>Double opt-in</source></trans-unit>
+			<trans-unit id="tt_content.finishersDefinition.DoubleOptIn.subject.label"><source>Subject of the confirmation mail</source></trans-unit>
+			<trans-unit id="tt_content.finishersDefinition.DoubleOptIn.message.label"><source>Text of the confirmation mail</source></trans-unit>
+			<trans-unit id="tt_content.finishersDefinition.DoubleOptIn.pendingMessage.label"><source>Text after submitting the form</source></trans-unit>
+			<trans-unit id="tt_content.finishersDefinition.DoubleOptIn.senderAddress.label"><source>Sender address</source></trans-unit>
+			<trans-unit id="tt_content.finishersDefinition.DoubleOptIn.senderName.label"><source>Sender name</source></trans-unit>
 		</body>
 	</file>
 </xliff>

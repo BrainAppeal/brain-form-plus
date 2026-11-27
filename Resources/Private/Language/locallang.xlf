@@ -10,6 +10,8 @@
 			<trans-unit id="doubleOptIn.mail.message"><source>Please confirm your submission with the following link:</source></trans-unit>
 			<trans-unit id="doubleOptIn.mail.linkLabel"><source>Confirm now</source></trans-unit>
 			<trans-unit id="doubleOptIn.mail.validity"><source>The link is valid for %d hours. If you did not submit the form, you can ignore this email.</source></trans-unit>
+			<trans-unit id="doubleOptIn.confirmationRequiredMessage"><source>Please confirm your submission with the button below.</source></trans-unit>
+			<trans-unit id="doubleOptIn.confirmButton"><source>Confirm now</source></trans-unit>
 		</body>
 	</file>
 </xliff>

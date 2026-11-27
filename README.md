@@ -25,6 +25,7 @@ Form Plus adds both to the form module:
   validated on the server and switched in the browser.
 * **Double opt-in.** A finisher that sends a confirmation link by email; the other finishers
   (mail to the receiver, redirect …) only run after the user has confirmed.
+* **One sender for all mails and an upload size limit** as extension settings.
 * **powermail migration.** Together with [brain_powermail2form](https://www.brain-appeal.com/)
   translated powermail forms are migrated including their translations.
 
@@ -178,8 +179,11 @@ before it run on every submission, confirmed or not.
 | Sender address / name | `senderAddress`, `senderName` | sender of the confirmation mail (address mandatory) |
 | Text after submitting the form | `pendingMessage` | shown instead of the form until the link is confirmed. Empty: default text |
 | Validity of the link (hours) | `validityPeriod` | default 48 |
+| Confirm with a button | `confirmWithButton` | the link opens a page with a "Confirm now" button instead of confirming at once. Recommended if mail scanners or link previews of the recipients open links automatically (they would confirm the submission); text above the button: `confirmationRequiredMessage` |
 
 Subject, mail text and the text after submitting are translatable in the translation editor.
+Subject, mail text, text after submitting and the sender can be overridden per form plugin
+("Override finisher settings" → tab "Double opt-in"), like the settings of the core finishers.
 Further options for integrators (form definition or form set): `alreadyConfirmedMessage`,
 `expiredMessage`, `invalidMessage` (texts for links that cannot be used; defaults in
 `Resources/Private/Language/locallang.xlf`), `addHtmlPart`, `title`, `variables`
@@ -188,7 +192,7 @@ Further options for integrators (form definition or form set): `alreadyConfirmed
 Templates (`Resources/Private/Templates/DoubleOptIn/`, override with the finisher option
 `templateRootPaths` in a form set): `Mail.html` / `Mail.txt` for the confirmation mail
 (`templateName`) and `Message.html` for the texts shown in the frontend (`messageTemplateName`,
-wrapper `div.form-double-opt-in.form-double-opt-in-<pending|alreadyConfirmed|expired|invalid>`).
+wrapper `div.form-double-opt-in.form-double-opt-in-<pending|confirmationRequired|alreadyConfirmed|expired|invalid>`).
 
 How it works:
 
@@ -213,8 +217,6 @@ vendor/bin/typo3 form-plus:optin-cleanup --confirmed-days=365
 
 Static texts, content elements, hidden fields and the honeypot are not part of the value
 list of the mail (element variants in the form set, as for the core mail finishers).
-
-Not supported yet: overriding the finisher settings in the form plugin (FlexForm).
 
 ## Storing submissions
 
@@ -283,6 +285,17 @@ vendor/bin/typo3 form-plus:convert --to-json
   Set to `0` to use `storagePid` for migrated forms as well.
 
 TYPO3 keeps `form_definition` records on the root level regardless.
+
+Mails and uploads:
+
+* `mailSenderAddress`, `mailSenderName` (default empty): if an address is set, **every** mail of
+  the email finishers and of the double opt-in is sent from it, whatever the form or an editor
+  in the plugin configured – to comply with SPF/DMARC, or to use a test address in a
+  development context (`$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['brain_form_plus']['mailSenderAddress']`
+  in `additional.php`). The sender configured in the form becomes the reply-to address unless
+  the finisher has one.
+* `uploadMaxFileSize` (default empty): maximum size of uploaded files, e.g. `20M`, for every
+  file and image upload element that has no "file size" validator of its own.
 
 ## powermail migration
 

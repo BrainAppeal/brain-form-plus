@@ -8,6 +8,7 @@ use BrainAppeal\FormPlus\DoubleOptIn\FormValueSerializer;
 use BrainAppeal\FormPlus\DoubleOptIn\OptInConfirmationRegistry;
 use BrainAppeal\FormPlus\DoubleOptIn\OptInRepository;
 use BrainAppeal\FormPlus\DoubleOptIn\OptInStatus;
+use BrainAppeal\FormPlus\Service\ExtensionSettings;
 use BrainAppeal\FormPlus\Utility\HtmlToText;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mime\Address;
@@ -44,6 +45,8 @@ use TYPO3\CMS\Form\ViewHelpers\RenderRenderableViewHelper;
  * - message: mail text (HTML). "{confirmationLink}" is replaced by the link; without this
  *   placeholder the link follows the text. Form values can be used ("{name}").
  * - validityPeriod: hours the link is valid (default 48)
+ * - confirmWithButton: the link opens a page with a confirm button instead of confirming at once
+ *   (protection against mail scanners that open links); text: confirmationRequiredMessage
  * - pendingMessage: text shown after the form was submitted
  * - alreadyConfirmedMessage, expiredMessage, invalidMessage: texts for links that cannot be used
  * - addHtmlPart, title, templateName, messageTemplateName, templateRootPaths, layoutRootPaths,
@@ -79,6 +82,7 @@ final class DoubleOptInFinisher extends AbstractFinisher
         private readonly TemplatedEmailFactory $templatedEmailFactory,
         private readonly MailerInterface $mailer,
         private readonly ViewFactoryInterface $frontendViewFactory,
+        private readonly ExtensionSettings $settings,
     ) {}
 
     protected function executeInternal(): ?string
@@ -91,6 +95,11 @@ final class DoubleOptInFinisher extends AbstractFinisher
             return $this->renderMessage('pending', $formRuntime);
         }
         $status = $confirmation->status;
+        if ($status === OptInStatus::Confirmable && !$confirmation->explicit && $this->isOptionEnabled('confirmWithButton')) {
+            // the link was opened (possibly by a mail scanner): the user has to press the button
+            $this->finisherContext->cancel();
+            return $this->renderMessage('confirmationRequired', $formRuntime);
+        }
         if ($status === OptInStatus::Confirmable && !$this->repository->confirm($confirmation->uid)) {
             // confirmed by a parallel request in the meantime
             $status = OptInStatus::AlreadyConfirmed;
@@ -111,6 +120,12 @@ final class DoubleOptInFinisher extends AbstractFinisher
         $request = $this->finisherContext->getRequest();
         $recipientAddress = trim((string)$this->parseOptionAsString('recipientAddress'));
         $senderAddress = trim((string)$this->parseOptionAsString('senderAddress'));
+        $senderName = (string)$this->parseOptionAsString('senderName', true);
+        if ($this->settings->getMailSenderAddress() !== '') {
+            // extension setting "mailSenderAddress": one sender for all mails
+            $senderAddress = $this->settings->getMailSenderAddress();
+            $senderName = $this->settings->getMailSenderName() ?: $senderName;
+        }
         $subject = trim((string)$this->parseOptionAsString('subject', true));
         if (!GeneralUtility::validEmail($recipientAddress)) {
             throw new FinisherException('The option "recipientAddress" of the DoubleOptInFinisher must resolve to a valid email address.', 1795780001);
@@ -156,7 +171,7 @@ final class DoubleOptInFinisher extends AbstractFinisher
         );
         $mail
             ->setTemplate((string)$this->parseOption('templateName'))
-            ->from(new Address($senderAddress, (string)$this->parseOptionAsString('senderName', true)))
+            ->from(new Address($senderAddress, $senderName))
             ->to(new Address($recipientAddress, (string)$this->parseOptionAsString('recipientName', true)))
             ->subject($subject)
             ->format($addHtmlPart === false || $addHtmlPart === '0' ? FluidEmail::FORMAT_PLAIN : FluidEmail::FORMAT_BOTH)
@@ -215,8 +230,9 @@ final class DoubleOptInFinisher extends AbstractFinisher
     }
 
     /**
-     * Text shown instead of the form: "pending" after the submission, otherwise the reason why
-     * a confirmation link cannot be used (value of OptInStatus).
+     * Text shown instead of the form: "pending" after the submission, "confirmationRequired" with
+     * the confirm button, otherwise the reason why a confirmation link cannot be used (value of
+     * OptInStatus).
      */
     private function renderMessage(string $status, FormRuntime $formRuntime): string
     {
@@ -241,8 +257,17 @@ final class DoubleOptInFinisher extends AbstractFinisher
             'form' => $formRuntime,
             'status' => $status,
             'message' => $message,
+            // "confirmationRequired": the button posts to the URL of the confirmation link
+            'confirmationUrl' => (string)$this->finisherContext->getRequest()->getUri(),
+            'confirmationParameter' => self::PARAMETER . '[confirm]',
         ]);
         return $view->render((string)$this->parseOption('messageTemplateName'));
+    }
+
+    private function isOptionEnabled(string $optionName): bool
+    {
+        $value = $this->parseOption($optionName);
+        return $value === true || $value === 1 || $value === '1' || $value === 'true';
     }
 
     private function parseOptionAsString(string $optionName, bool $displayValue = false): string

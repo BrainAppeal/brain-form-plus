@@ -12,5 +12,7 @@ final readonly class OptInConfirmation
     public function __construct(
         public OptInStatus $status,
         public int $uid = 0,
+        /** true if the user pressed the confirm button (POST), false if only the link was opened */
+        public bool $explicit = false,
     ) {}
 }

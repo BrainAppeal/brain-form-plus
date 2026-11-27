@@ -536,6 +536,12 @@
 			<trans-unit id="optin.confirmed"><source>Confirmed</source><target>Bestätigt</target></trans-unit>
 			<trans-unit id="optin.form_values"><source>Form values (removed after the confirmation)</source><target>Formularwerte (werden nach der Bestätigung entfernt)</target></trans-unit>
 			<trans-unit id="finisher.pending_message"><source>Text after submitting (double opt-in)</source><target>Text nach dem Absenden (Double-Opt-In)</target></trans-unit>
+			<trans-unit id="tt_content.finishersDefinition.DoubleOptIn.label"><source>Double opt-in</source><target>Double-Opt-In</target></trans-unit>
+			<trans-unit id="tt_content.finishersDefinition.DoubleOptIn.subject.label"><source>Subject of the confirmation mail</source><target>Betreff der Bestätigungsmail</target></trans-unit>
+			<trans-unit id="tt_content.finishersDefinition.DoubleOptIn.message.label"><source>Text of the confirmation mail</source><target>Text der Bestätigungsmail</target></trans-unit>
+			<trans-unit id="tt_content.finishersDefinition.DoubleOptIn.pendingMessage.label"><source>Text after submitting the form</source><target>Text nach dem Absenden des Formulars</target></trans-unit>
+			<trans-unit id="tt_content.finishersDefinition.DoubleOptIn.senderAddress.label"><source>Sender address</source><target>Absenderadresse</target></trans-unit>
+			<trans-unit id="tt_content.finishersDefinition.DoubleOptIn.senderName.label"><source>Sender name</source><target>Absendername</target></trans-unit>
 		</body>
 	</file>
 </xliff>

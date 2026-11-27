@@ -3,3 +3,12 @@ storagePid = 0
 
 # cat=basic; type=boolean; label=Migrated powermail forms: store on powermail page: Store the records of a form migrated by EXT:brain_powermail2form on the page of the original powermail form instead of the storage page above.
 migrateToPowermailPage = 1
+
+# cat=mail; type=string; label=Sender address of all mails: If set, every mail of the email finishers and of the double opt-in is sent from this address, whatever is configured in the form (e.g. to comply with SPF/DMARC, or a test address in a development context). The configured sender becomes the reply-to address if the form sets none.
+mailSenderAddress =
+
+# cat=mail; type=string; label=Sender name of all mails: Optional name used together with the sender address above.
+mailSenderName =
+
+# cat=upload; type=string; label=Maximum size of uploaded files: Applied to every file and image upload element that has no "file size" validator of its own, e.g. 20M (units B, K, M, G). Empty = no limit besides the PHP settings.
+uploadMaxFileSize =

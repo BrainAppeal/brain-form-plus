@@ -16,7 +16,9 @@ use TYPO3\CMS\Form\Event\AfterCurrentPageIsResolvedEvent;
 
 /**
  * Double opt-in, second part: a form is opened with the confirmation link of the mail
- * (query parameters tx_formplus_optin[form] and tx_formplus_optin[token]).
+ * (query parameters tx_formplus_optin[form] and tx_formplus_optin[token]) or, with the finisher
+ * option "confirmWithButton", the confirm button of that page is pressed (POST with
+ * tx_formplus_optin[confirm]).
  *
  * The stored form values are restored and the form is switched to "after the last step", so
  * EXT:form runs the finishers instead of rendering the first step. The DoubleOptInFinisher then
@@ -37,8 +39,13 @@ final readonly class DoubleOptInConfirmationListener
         $request = $event->request;
         $formRuntime = $event->formRuntime;
         $parameters = $request->getQueryParams()[DoubleOptInFinisher::PARAMETER] ?? null;
+        // POST: only the confirm button of the finisher option "confirmWithButton", not a form submission
+        $body = $request->getParsedBody();
+        $explicit = $request->getMethod() === 'POST'
+            && is_array($body)
+            && (string)($body[DoubleOptInFinisher::PARAMETER]['confirm'] ?? '') === '1';
         if (
-            $request->getMethod() !== 'GET'
+            ($request->getMethod() !== 'GET' && !$explicit)
             || !is_array($parameters)
             || ($parameters['form'] ?? null) !== $formRuntime->getIdentifier()
             || !$this->hasDoubleOptInFinisher($formRuntime->getFormDefinition())
@@ -54,7 +61,7 @@ final readonly class DoubleOptInConfirmationListener
         } elseif ((int)$row['valid_until'] < time()) {
             $confirmation = new OptInConfirmation(OptInStatus::Expired, (int)$row['uid']);
         } else {
-            $confirmation = new OptInConfirmation(OptInStatus::Confirmable, (int)$row['uid']);
+            $confirmation = new OptInConfirmation(OptInStatus::Confirmable, (int)$row['uid'], $explicit);
             foreach ($this->serializer->unserialize($this->decode((string)$row['form_values'])) as $identifier => $value) {
                 $formRuntime->getFormState()?->setFormValue($identifier, $value);
             }

@@ -302,6 +302,41 @@ prototypes:
               senderName: ''
               pendingMessage: ''
               validityPeriod: '48'
+              confirmWithButton: false
+        # settings an editor can override in the form plugin ("Override finisher settings")
+        FormEngine:
+          label: tt_content.finishersDefinition.DoubleOptIn.label
+          translationFiles:
+            10: 'EXT:form/Resources/Private/Language/Database.xlf'
+            20: 'EXT:brain_form_plus/Resources/Private/Language/locallang_db.xlf'
+          elements:
+            subject:
+              label: tt_content.finishersDefinition.DoubleOptIn.subject.label
+              config:
+                type: input
+                required: true
+            message:
+              label: tt_content.finishersDefinition.DoubleOptIn.message.label
+              config:
+                type: text
+                enableRichtext: true
+                richtextConfiguration: form-content
+            pendingMessage:
+              label: tt_content.finishersDefinition.DoubleOptIn.pendingMessage.label
+              config:
+                type: text
+                enableRichtext: true
+                richtextConfiguration: form-content
+            senderAddress:
+              label: tt_content.finishersDefinition.DoubleOptIn.senderAddress.label
+              config:
+                type: input
+                eval: TYPO3\CMS\Form\Evaluation\EmailOrFormElementIdentifier
+                required: true
+            senderName:
+              label: tt_content.finishersDefinition.DoubleOptIn.senderName.label
+              config:
+                type: input
     formElementsDefinition:
       Form:
         formEditor:
@@ -389,6 +424,12 @@ prototypes:
                     propertyPath: options.validityPeriod
                     propertyValidators:
                       10: Integer
+                  900:
+                    identifier: confirmWithButton
+                    templateName: Inspector-CheckboxEditor
+                    label: formEditor.formPlus.finisher.DoubleOptIn.confirmWithButton.label
+                    description: formEditor.formPlus.finisher.DoubleOptIn.confirmWithButton.description
+                    propertyPath: options.confirmWithButton
                   9999:
                     identifier: removeButton
                     templateName: Inspector-RemoveElementEditor

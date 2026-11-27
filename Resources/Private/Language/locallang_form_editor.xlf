@@ -99,6 +99,8 @@
 			<trans-unit id="formEditor.formPlus.finisher.DoubleOptIn.pendingMessage.label"><source>Text after submitting the form</source></trans-unit>
 			<trans-unit id="formEditor.formPlus.finisher.DoubleOptIn.pendingMessage.description"><source>Shown instead of the form until the link has been confirmed. Empty: default text.</source></trans-unit>
 			<trans-unit id="formEditor.formPlus.finisher.DoubleOptIn.validityPeriod.label"><source>Validity of the link (hours)</source></trans-unit>
+			<trans-unit id="formEditor.formPlus.finisher.DoubleOptIn.confirmWithButton.label"><source>Confirm with a button</source></trans-unit>
+			<trans-unit id="formEditor.formPlus.finisher.DoubleOptIn.confirmWithButton.description"><source>The link of the mail opens a page with a "confirm" button instead of confirming at once. Protects against mail scanners that open links automatically.</source></trans-unit>
 		</body>
 	</file>
 </xliff>
