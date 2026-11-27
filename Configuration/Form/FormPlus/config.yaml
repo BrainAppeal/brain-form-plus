@@ -409,10 +409,24 @@ prototypes:
           editors:
             650: *formPlusCssClassEditor
       StaticText:
+        # not part of the value list in the mail of the DoubleOptIn finisher (as in the core mails)
+        variants:
+          100:
+            identifier: hide-form-plus-double-opt-in
+            renderingOptions:
+              enabled: false
+            condition: 'finisherIdentifier in ["DoubleOptIn"]'
         formEditor:
           editors:
             650: *formPlusCssClassEditor
       ContentElement:
+        # not part of the value list in the mail of the DoubleOptIn finisher (as in the core mails)
+        variants:
+          100:
+            identifier: hide-form-plus-double-opt-in
+            renderingOptions:
+              enabled: false
+            condition: 'finisherIdentifier in ["DoubleOptIn"]'
         formEditor:
           editors:
             650: *formPlusCssClassEditor
@@ -445,11 +459,25 @@ prototypes:
             600: *formPlusAutocompleteEditor
             650: *formPlusCssClassEditor
       Hidden:
+        # not part of the value list in the mail of the DoubleOptIn finisher (as in the core mails)
+        variants:
+          100:
+            identifier: hide-form-plus-double-opt-in
+            renderingOptions:
+              enabled: false
+            condition: 'finisherIdentifier in ["DoubleOptIn"]'
         formEditor:
           editors:
             600: *formPlusAutocompleteEditor
             650: *formPlusCssClassEditor
       Honeypot:
+        # not part of the value list in the mail of the DoubleOptIn finisher (as in the core mails)
+        variants:
+          100:
+            identifier: hide-form-plus-double-opt-in
+            renderingOptions:
+              enabled: false
+            condition: 'finisherIdentifier in ["DoubleOptIn"]'
         formEditor:
           editors:
             600: *formPlusAutocompleteEditor

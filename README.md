@@ -211,6 +211,9 @@ vendor/bin/typo3 form-plus:optin-cleanup
 vendor/bin/typo3 form-plus:optin-cleanup --confirmed-days=365
 ```
 
+Static texts, content elements, hidden fields and the honeypot are not part of the value
+list of the mail (element variants in the form set, as for the core mail finishers).
+
 Not supported yet: overriding the finisher settings in the form plugin (FlexForm).
 
 ## How it works
