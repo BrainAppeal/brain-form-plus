@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.0" xmlns="urn:oasis:names:tc:xliff:document:1.1">
+	<file source-language="en" target-language="de" datatype="plaintext" original="EXT:brain_form_plus/Resources/Private/Language/locallang.xlf" date="2026-11-27T12:00:00Z" product-name="brain_form_plus">
+		<header/>
+		<body>
+			<trans-unit id="doubleOptIn.pendingMessage"><source>Thank you. We have sent you an email with a confirmation link. Please check your inbox and confirm your submission.</source><target>Vielen Dank. Wir haben Ihnen eine E-Mail mit einem Bestätigungslink geschickt. Bitte prüfen Sie Ihren Posteingang und bestätigen Sie Ihre Angaben.</target></trans-unit>
+			<trans-unit id="doubleOptIn.alreadyConfirmedMessage"><source>This submission has already been confirmed.</source><target>Diese Angaben wurden bereits bestätigt.</target></trans-unit>
+			<trans-unit id="doubleOptIn.expiredMessage"><source>The confirmation link has expired. Please submit the form again.</source><target>Der Bestätigungslink ist abgelaufen. Bitte senden Sie das Formular erneut ab.</target></trans-unit>
+			<trans-unit id="doubleOptIn.invalidMessage"><source>The confirmation link is not valid.</source><target>Der Bestätigungslink ist nicht gültig.</target></trans-unit>
+			<trans-unit id="doubleOptIn.mail.message"><source>Please confirm your submission with the following link:</source><target>Bitte bestätigen Sie Ihre Angaben über den folgenden Link:</target></trans-unit>
+			<trans-unit id="doubleOptIn.mail.linkLabel"><source>Confirm now</source><target>Jetzt bestätigen</target></trans-unit>
+			<trans-unit id="doubleOptIn.mail.validity"><source>The link is valid for %d hours. If you did not submit the form, you can ignore this email.</source><target>Der Link ist %d Stunden gültig. Falls Sie das Formular nicht abgeschickt haben, können Sie diese E-Mail ignorieren.</target></trans-unit>
+		</body>
+	</file>
+</xliff>

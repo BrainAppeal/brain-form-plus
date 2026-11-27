@@ -33,6 +33,21 @@ final class FinisherMapperTest extends TestCase
         self::assertEquals($finisher['options'], $rebuilt['options']);
     }
 
+    public function testPendingMessageOfDoubleOptInGetsItsOwnColumn(): void
+    {
+        $mapper = new FinisherMapper();
+        $finisher = [
+            'identifier' => 'DoubleOptIn',
+            'options' => ['recipientAddress' => '{email}', 'subject' => 'Bitte bestätigen', 'pendingMessage' => '<p>Mail ist unterwegs</p>'],
+        ];
+
+        $row = $mapper->toRow($finisher);
+
+        self::assertSame('<p>Mail ist unterwegs</p>', $row['pending_message']);
+        self::assertSame(['options' => ['recipientAddress' => '{email}']], json_decode($row['options'], true));
+        self::assertEquals($finisher['options'], $mapper->toArray($row)['options']);
+    }
+
     public function testFinisherWithoutOptions(): void
     {
         $mapper = new FinisherMapper();

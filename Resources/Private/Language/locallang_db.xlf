@@ -134,6 +134,15 @@
 			<trans-unit id="autocomplete.token.transaction-amount"><source>Transaction amount (transaction-amount)</source></trans-unit>
 			<trans-unit id="autocomplete.token.language"><source>Language (language)</source></trans-unit>
 			<trans-unit id="autocomplete.token.photo"><source>Photo (photo)</source></trans-unit>
+			<trans-unit id="optin"><source>Double opt-in submission</source></trans-unit>
+			<trans-unit id="optin.crdate"><source>Submitted</source></trans-unit>
+			<trans-unit id="optin.email"><source>Email address</source></trans-unit>
+			<trans-unit id="optin.form_identifier"><source>Form (identifier with content element)</source></trans-unit>
+			<trans-unit id="optin.form_persistence_identifier"><source>Form definition</source></trans-unit>
+			<trans-unit id="optin.valid_until"><source>Link valid until</source></trans-unit>
+			<trans-unit id="optin.confirmed"><source>Confirmed</source></trans-unit>
+			<trans-unit id="optin.form_values"><source>Form values (removed after the confirmation)</source></trans-unit>
+			<trans-unit id="finisher.pending_message"><source>Text after submitting (double opt-in)</source></trans-unit>
 		</body>
 	</file>
 </xliff>

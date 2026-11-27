@@ -527,6 +527,15 @@
 				<source>Photo (photo)</source>
 				<target>Foto (photo)</target>
 			</trans-unit>
+			<trans-unit id="optin"><source>Double opt-in submission</source><target>Double-Opt-In-Einsendung</target></trans-unit>
+			<trans-unit id="optin.crdate"><source>Submitted</source><target>Abgesendet</target></trans-unit>
+			<trans-unit id="optin.email"><source>Email address</source><target>E-Mail-Adresse</target></trans-unit>
+			<trans-unit id="optin.form_identifier"><source>Form (identifier with content element)</source><target>Formular (Bezeichner mit Inhaltselement)</target></trans-unit>
+			<trans-unit id="optin.form_persistence_identifier"><source>Form definition</source><target>Formulardefinition</target></trans-unit>
+			<trans-unit id="optin.valid_until"><source>Link valid until</source><target>Link gültig bis</target></trans-unit>
+			<trans-unit id="optin.confirmed"><source>Confirmed</source><target>Bestätigt</target></trans-unit>
+			<trans-unit id="optin.form_values"><source>Form values (removed after the confirmation)</source><target>Formularwerte (werden nach der Bestätigung entfernt)</target></trans-unit>
+			<trans-unit id="finisher.pending_message"><source>Text after submitting (double opt-in)</source><target>Text nach dem Absenden (Double-Opt-In)</target></trans-unit>
 		</body>
 	</file>
 </xliff>

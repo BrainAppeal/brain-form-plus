@@ -33,3 +33,14 @@ services:
         command: 'form-plus:convert'
         description: 'Convert EXT:form database definitions between JSON blob and structured storage'
         schedulable: false
+
+  # finishers are created per form (GeneralUtility::makeInstance) and keep their options
+  BrainAppeal\FormPlus\Domain\Finishers\DoubleOptInFinisher:
+    public: true
+    shared: false
+
+  BrainAppeal\FormPlus\Command\OptInCleanupCommand:
+    tags:
+      - name: console.command
+        command: 'form-plus:optin-cleanup'
+        description: 'Delete double opt-in submissions that were not confirmed in time (and optionally old confirmed ones)'

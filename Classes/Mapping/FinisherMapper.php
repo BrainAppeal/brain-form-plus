@@ -6,13 +6,16 @@ namespace BrainAppeal\FormPlus\Mapping;
 
 /**
  * Maps one finisher definition to a tx_formplus_finisher row and back.
- * "subject" and "message" options get own (translatable) columns, all other options stay JSON.
+ * The text options (see OPTION_BY_COLUMN) get own (translatable) columns, all other options stay JSON.
  */
 final class FinisherMapper
 {
     public const TABLE = 'tx_formplus_finisher';
 
-    public const TRANSLATABLE_COLUMNS = ['subject', 'message'];
+    /** column => finisher option; "pendingMessage" is an option of the DoubleOptIn finisher */
+    public const OPTION_BY_COLUMN = ['subject' => 'subject', 'message' => 'message', 'pending_message' => 'pendingMessage'];
+
+    public const TRANSLATABLE_COLUMNS = ['subject', 'message', 'pending_message'];
 
     /**
      * @param array<string, mixed> $finisher
@@ -25,12 +28,13 @@ final class FinisherMapper
             'identifier' => (string)($finisher['identifier'] ?? ''),
             'subject' => '',
             'message' => '',
+            'pending_message' => '',
             'options' => '{}',
         ];
-        foreach (self::TRANSLATABLE_COLUMNS as $column) {
-            if (is_string($options[$column] ?? null)) {
-                $row[$column] = $options[$column];
-                unset($options[$column]);
+        foreach (self::OPTION_BY_COLUMN as $column => $option) {
+            if (is_string($options[$option] ?? null)) {
+                $row[$column] = $options[$option];
+                unset($options[$option]);
             }
         }
         $rest = $finisher;
@@ -59,9 +63,9 @@ final class FinisherMapper
         }
         $options = is_array($rest['options'] ?? null) ? $rest['options'] : [];
         unset($rest['options']);
-        foreach (self::TRANSLATABLE_COLUMNS as $column) {
+        foreach (self::OPTION_BY_COLUMN as $column => $option) {
             if ((string)($row[$column] ?? '') !== '') {
-                $options[$column] = (string)$row[$column];
+                $options[$option] = (string)$row[$column];
             }
         }
         $finisher = ['identifier' => (string)$row['identifier']];

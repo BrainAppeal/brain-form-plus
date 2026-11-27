@@ -1,0 +1,43 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:formvh="http://typo3.org/ns/TYPO3/CMS/Form/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    Mail of the DoubleOptIn finisher with the confirmation link.
+
+    message:         text of the finisher, the placeholder {confirmationLink} already replaced by the link
+    linkInMessage:   true if the text contained the placeholder
+    confirmationUrl: URL of the confirmation link
+    validityPeriod:  hours the link is valid
+    showFormValues:  set in the finisher option "variables" to list the submitted values
+    form:            form runtime
+</f:comment>
+<f:layout name="SystemEmail" />
+<f:section name="Title">{title}</f:section>
+<f:section name="Main">
+    {message -> f:sanitize.html() -> f:format.html()}
+    <f:if condition="!{linkInMessage}">
+        <p><a href="{confirmationUrl}"><f:translate key="LLL:EXT:brain_form_plus/Resources/Private/Language/locallang.xlf:doubleOptIn.mail.linkLabel"/></a></p>
+    </f:if>
+    <p><f:translate key="LLL:EXT:brain_form_plus/Resources/Private/Language/locallang.xlf:doubleOptIn.mail.validity" arguments="{0: validityPeriod}"/></p>
+    <f:if condition="{showFormValues}">
+        <table>
+            <formvh:renderAllFormValues renderable="{form.formDefinition}" as="formValue">
+                <tr>
+                    <f:if condition="{formValue.isSection}">
+                        <f:then>
+                            <td colspan="2"><b>{formvh:translateElementProperty(element: formValue.element, property: 'label')}</b></td>
+                        </f:then>
+                        <f:else>
+                            <td valign="top" align="left">{formvh:translateElementProperty(element: formValue.element, property: 'label') -> f:format.stripTags()}</td>
+                            <td valign="top" align="left">
+                                <f:if condition="{formValue.isMultiValue}">
+                                    <f:then><f:for each="{formValue.processedValue}" as="value" iteration="iterator">{value}<f:if condition="!{iterator.isLast}"><br/></f:if></f:for></f:then>
+                                    <f:else><f:format.nl2br>{formValue.processedValue}</f:format.nl2br></f:else>
+                                </f:if>
+                            </td>
+                        </f:else>
+                    </f:if>
+                </tr>
+            </formvh:renderAllFormValues>
+        </table>
+    </f:if>
+</f:section>
+</html>

@@ -23,6 +23,8 @@ Form Plus adds both to the form module:
 * **Conditional mandatory fields.** A checkbox, radio button or select decides which mandatory
   fields really have to be filled in ("phone is only mandatory if a callback is requested"),
   validated on the server and switched in the browser.
+* **Double opt-in.** A finisher that sends a confirmation link by email; the other finishers
+  (mail to the receiver, redirect …) only run after the user has confirmed.
 * **powermail migration.** Together with [brain_powermail2form](https://www.brain-appeal.com/)
   translated powermail forms are migrated including their translations.
 
@@ -59,7 +61,8 @@ chain of the site.
 
 Translatable texts: label, group label (title above a single checkbox), placeholder,
 description, default value, static text, submit/next/previous button labels, option labels,
-custom validation error messages, finisher subject and message.
+custom validation error messages, finisher subject and message, the text after submitting of
+the double opt-in finisher.
 
 The records can also be localized and edited in the list module like any other record
 (translatable columns on the "Texts" tab). Programmatic access:
@@ -152,6 +155,64 @@ prototypes:
   validations can follow. Choice element and affected fields have to be on the same step for
   this; otherwise only the server side validation applies.
 
+## Double opt-in
+
+The finisher **Double opt-in (confirmation link by email)** makes a form wait for a
+confirmation, e.g. for newsletter subscriptions:
+
+1. The user submits the form. The finisher stores the submission, sends a mail with a
+   confirmation link to the address the user entered, shows a text instead of the form
+   ("please check your inbox") and stops: the finishers after it are **not** executed yet.
+2. The user opens the link. The form values are restored and the remaining finishers run as
+   if the form had just been submitted (mail to the receiver, redirect, confirmation message …).
+
+Add it in the form editor (form settings → "Finishers") and **place it first**: finishers
+before it run on every submission, confirmed or not.
+
+| Setting | Option | |
+| --- | --- | --- |
+| Email address of the user | `recipientAddress` | form field with the address, e.g. `{email}` (mandatory) |
+| Name of the user | `recipientName` | optional, e.g. `{firstname} {lastname}` |
+| Subject | `subject` | subject of the confirmation mail (mandatory) |
+| Text of the confirmation mail | `message` | `{confirmationLink}` is replaced by the link; without it the link follows the text. Form fields can be used (`{name}`). Empty: default text |
+| Sender address / name | `senderAddress`, `senderName` | sender of the confirmation mail (address mandatory) |
+| Text after submitting the form | `pendingMessage` | shown instead of the form until the link is confirmed. Empty: default text |
+| Validity of the link (hours) | `validityPeriod` | default 48 |
+
+Subject, mail text and the text after submitting are translatable in the translation editor.
+Further options for integrators (form definition or form set): `alreadyConfirmedMessage`,
+`expiredMessage`, `invalidMessage` (texts for links that cannot be used; defaults in
+`Resources/Private/Language/locallang.xlf`), `addHtmlPart`, `title`, `variables`
+(`showFormValues: true` lists the submitted values in the mail) and the template options below.
+
+Templates (`Resources/Private/Templates/DoubleOptIn/`, override with the finisher option
+`templateRootPaths` in a form set): `Mail.html` / `Mail.txt` for the confirmation mail
+(`templateName`) and `Message.html` for the texts shown in the frontend (`messageTemplateName`,
+wrapper `div.form-double-opt-in.form-double-opt-in-<pending|alreadyConfirmed|expired|invalid>`).
+
+How it works:
+
+* Submissions are stored in `tx_formplus_optin` on the page of the form: email address, form
+  values (JSON; uploaded files and dates are restored, the honeypot field is left out), expiry
+  date and the SHA-256 hash of the token – the token itself is only part of the link.
+* The link is the URL of the form plugin plus `tx_formplus_optin[form]` and
+  `tx_formplus_optin[token]` (both excluded from the cHash). `DoubleOptInConfirmationListener`
+  restores the values and lets EXT:form run the finishers; `DoubleOptInFinisher` marks the
+  submission as confirmed (once) and removes the stored form values. Used, expired and invalid
+  links show a message and execute nothing.
+* Confirmed records keep the email address and the dates as proof of the confirmation.
+  Administrators see the records read-only in the list module.
+* Data protection: run the cleanup regularly (scheduler → "Execute console commands"):
+
+```bash
+# delete submissions whose link expired without being confirmed
+vendor/bin/typo3 form-plus:optin-cleanup
+# additionally delete confirmed submissions after 365 days
+vendor/bin/typo3 form-plus:optin-cleanup --confirmed-days=365
+```
+
+Not supported yet: overriding the finisher settings in the form plugin (FlexForm).
+
 ## How it works
 
 EXT:form stores database forms as one JSON blob in `form_definition.configuration`. Form Plus
@@ -163,7 +224,7 @@ decorates the core `DatabaseStorageAdapter` and stores the definition as records
 | `tx_formplus_element` | one row per element incl. the form itself (type `Form`) and the steps: identifier, type, the translatable texts, the element settings; everything else as JSON (`configuration`, `validators`, `variants`) |
 | `tx_formplus_option` | options of select, radio and checkbox elements (value, label) |
 | `tx_formplus_message` | custom validation error messages (code, message) |
-| `tx_formplus_finisher` | finishers (identifier, subject, message, remaining options as JSON) |
+| `tx_formplus_finisher` | finishers (identifier, subject, message, text after submitting of the double opt-in, remaining options as JSON) |
 
 * Reads prefer the records and overlay the translation of the requested language (frontend
   only; the form editor always works on the default language). Compiled forms are cached
@@ -207,7 +268,8 @@ When `brainappeal/brain-powermail2form` is installed, localized powermail record
 placeholders, descriptions, option labels, mandatory texts, page titles, submit button labels
 and localized plugin mail texts) are migrated automatically as translations of the new form
 (`PowermailTranslationListener` listening to `AfterFormMigratedEvent`). The powermail field
-settings mandatory, CSS class and autocomplete are migrated into the element settings.
+settings mandatory, CSS class and autocomplete are migrated into the element settings. powermail
+plugins with double opt-in get the `DoubleOptIn` finisher.
 
 ## Limitations
 

@@ -10,6 +10,8 @@
 #   additional classes of the element wrapper rendered by the sitepackage templates.
 #
 # The core "Field required" editor already covers the "mandatory" column.
+#
+# Also registers the "DoubleOptIn" finisher and its inspector editors.
 name: brainappeal/form-plus
 label: 'Structured form storage: element settings in the form editor'
 priority: 100
@@ -278,10 +280,37 @@ prototypes:
           propertyPath: properties.cssClass
           doNotSetIfPropertyValueIsEmpty: true
 
+    # Double opt-in finisher (BrainAppeal\FormPlus\Domain\Finishers\DoubleOptInFinisher)
+    finishersDefinition:
+      DoubleOptIn:
+        implementationClassName: BrainAppeal\FormPlus\Domain\Finishers\DoubleOptInFinisher
+        options:
+          templateName: Mail
+          messageTemplateName: Message
+          templateRootPaths:
+            10: 'EXT:brain_form_plus/Resources/Private/Templates/DoubleOptIn/'
+        formEditor:
+          iconIdentifier: form-finisher
+          label: formEditor.formPlus.finisher.DoubleOptIn.label
+          predefinedDefaults:
+            options:
+              subject: ''
+              message: ''
+              recipientAddress: ''
+              recipientName: ''
+              senderAddress: ''
+              senderName: ''
+              pendingMessage: ''
+              validityPeriod: '48'
     formElementsDefinition:
       Form:
         formEditor:
           editors:
+            900:
+              selectOptions:
+                15:
+                  value: DoubleOptIn
+                  label: formEditor.formPlus.finisher.DoubleOptIn.label
             310:
               <<: *formPlusCssClassEditor
               propertyPath: renderingOptions.cssClass
@@ -291,6 +320,78 @@ prototypes:
               description: formEditor.formPlus.autocomplete.form.description
               propertyPath: renderingOptions.fluidAdditionalAttributes.autocomplete
               rootOnly: true
+          propertyCollections:
+            finishers:
+              200:
+                identifier: DoubleOptIn
+                editors:
+                  100:
+                    identifier: header
+                    templateName: Inspector-CollectionElementHeaderEditor
+                    label: formEditor.formPlus.finisher.DoubleOptIn.label
+                  200:
+                    identifier: recipientAddress
+                    templateName: Inspector-TextEditor
+                    label: formEditor.formPlus.finisher.DoubleOptIn.recipientAddress.label
+                    description: formEditor.formPlus.finisher.DoubleOptIn.recipientAddress.description
+                    propertyPath: options.recipientAddress
+                    enableFormelementSelectionButton: true
+                    propertyValidatorsMode: OR
+                    propertyValidators:
+                      10: NaiveEmail
+                      20: FormElementIdentifierWithinCurlyBracesExclusive
+                  250:
+                    identifier: recipientName
+                    templateName: Inspector-TextEditor
+                    label: formEditor.formPlus.finisher.DoubleOptIn.recipientName.label
+                    propertyPath: options.recipientName
+                    enableFormelementSelectionButton: true
+                  300:
+                    identifier: subject
+                    templateName: Inspector-TextEditor
+                    label: formEditor.elements.Form.finisher.EmailToSender.editor.subject.label
+                    propertyPath: options.subject
+                    enableFormelementSelectionButton: true
+                    propertyValidators:
+                      10: NotEmpty
+                  350:
+                    identifier: message
+                    templateName: Inspector-TextareaEditor
+                    label: formEditor.formPlus.finisher.DoubleOptIn.message.label
+                    description: formEditor.formPlus.finisher.DoubleOptIn.message.description
+                    propertyPath: options.message
+                    enableRichtext: true
+                    richtextConfiguration: form-content
+                  500:
+                    identifier: senderAddress
+                    templateName: Inspector-TextEditor
+                    label: formEditor.elements.Form.finisher.EmailToSender.editor.senderAddress.label
+                    propertyPath: options.senderAddress
+                    propertyValidators:
+                      10: NaiveEmail
+                  600:
+                    identifier: senderName
+                    templateName: Inspector-TextEditor
+                    label: formEditor.elements.Form.finisher.EmailToSender.editor.senderName.label
+                    propertyPath: options.senderName
+                  700:
+                    identifier: pendingMessage
+                    templateName: Inspector-TextareaEditor
+                    label: formEditor.formPlus.finisher.DoubleOptIn.pendingMessage.label
+                    description: formEditor.formPlus.finisher.DoubleOptIn.pendingMessage.description
+                    propertyPath: options.pendingMessage
+                    enableRichtext: true
+                    richtextConfiguration: form-content
+                  800:
+                    identifier: validityPeriod
+                    templateName: Inspector-TextEditor
+                    label: formEditor.formPlus.finisher.DoubleOptIn.validityPeriod.label
+                    propertyPath: options.validityPeriod
+                    propertyValidators:
+                      10: Integer
+                  9999:
+                    identifier: removeButton
+                    templateName: Inspector-RemoveElementEditor
       Page:
         formEditor:
           editors:

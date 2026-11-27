@@ -25,7 +25,7 @@ final readonly class TranslationEditorData
     /** Columns whose content is HTML edited with the rich text editor (as in the form editor) */
     private const RICHTEXT_COLUMNS = [
         ElementMapper::TABLE => ['text'],
-        FinisherMapper::TABLE => ['message'],
+        FinisherMapper::TABLE => ['message', 'pending_message'],
     ];
 
     private const PAGE_TYPES = ['Page', 'SummaryPage'];

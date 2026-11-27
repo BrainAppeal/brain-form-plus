@@ -16,3 +16,11 @@ $GLOBALS['TYPO3_CONF_VARS']['SYS']['caching']['cacheConfigurations']['brain_form
 
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['brain_form_plus'] = DataHandlerHook::class;
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processCmdmapClass']['brain_form_plus'] = DataHandlerHook::class;
+
+// Double opt-in: the parameters of the confirmation link are added to the URL of the form
+// plugin and must not invalidate its cHash
+foreach (['tx_formplus_optin[form]', 'tx_formplus_optin[token]'] as $parameter) {
+    if (!in_array($parameter, $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'] ?? [], true)) {
+        $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = $parameter;
+    }
+}

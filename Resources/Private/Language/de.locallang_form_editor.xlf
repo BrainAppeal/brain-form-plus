@@ -90,6 +90,15 @@
 			<trans-unit id="formEditor.formPlus.autocomplete.token.transaction-amount"><source>Transaction amount (transaction-amount)</source><target>Betrag (transaction-amount)</target></trans-unit>
 			<trans-unit id="formEditor.formPlus.autocomplete.token.language"><source>Language (language)</source><target>Sprache (language)</target></trans-unit>
 			<trans-unit id="formEditor.formPlus.autocomplete.token.photo"><source>Photo (photo)</source><target>Foto (photo)</target></trans-unit>
+			<trans-unit id="formEditor.formPlus.finisher.DoubleOptIn.label"><source>Double opt-in (confirmation link by email)</source><target>Double-Opt-In (Bestätigungslink per E-Mail)</target></trans-unit>
+			<trans-unit id="formEditor.formPlus.finisher.DoubleOptIn.recipientAddress.label"><source>Email address of the user</source><target>E-Mail-Adresse des Nutzers</target></trans-unit>
+			<trans-unit id="formEditor.formPlus.finisher.DoubleOptIn.recipientAddress.description"><source>Form field with the address the confirmation link is sent to, e.g. {email}. Place this finisher first: the finishers after it only run after the confirmation.</source><target>Formularfeld mit der Adresse, an die der Bestätigungslink geschickt wird, z. B. {email}. Diesen Finisher an die erste Stelle setzen: Die nachfolgenden Finisher werden erst nach der Bestätigung ausgeführt.</target></trans-unit>
+			<trans-unit id="formEditor.formPlus.finisher.DoubleOptIn.recipientName.label"><source>Name of the user</source><target>Name des Nutzers</target></trans-unit>
+			<trans-unit id="formEditor.formPlus.finisher.DoubleOptIn.message.label"><source>Text of the confirmation mail</source><target>Text der Bestätigungsmail</target></trans-unit>
+			<trans-unit id="formEditor.formPlus.finisher.DoubleOptIn.message.description"><source>{confirmationLink} is replaced by the confirmation link; without it the link follows the text. Form fields can be used, e.g. {name}. Empty: default text.</source><target>{confirmationLink} wird durch den Bestätigungslink ersetzt; ohne den Platzhalter folgt der Link auf den Text. Formularfelder können verwendet werden, z. B. {name}. Leer: Standardtext.</target></trans-unit>
+			<trans-unit id="formEditor.formPlus.finisher.DoubleOptIn.pendingMessage.label"><source>Text after submitting the form</source><target>Text nach dem Absenden des Formulars</target></trans-unit>
+			<trans-unit id="formEditor.formPlus.finisher.DoubleOptIn.pendingMessage.description"><source>Shown instead of the form until the link has been confirmed. Empty: default text.</source><target>Wird anstelle des Formulars angezeigt, bis der Link bestätigt wurde. Leer: Standardtext.</target></trans-unit>
+			<trans-unit id="formEditor.formPlus.finisher.DoubleOptIn.validityPeriod.label"><source>Validity of the link (hours)</source><target>Gültigkeit des Links (Stunden)</target></trans-unit>
 		</body>
 	</file>
 </xliff>

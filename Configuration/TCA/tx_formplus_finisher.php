@@ -23,7 +23,7 @@ return [
     ],
     'types' => [
         '0' => [
-            'showitem' => 'identifier, subject, message, form_definition, sorting, options, --div--;core.form.tabs:language, sys_language_uid, l10n_parent, l10n_source, l10n_diffsource',
+            'showitem' => 'identifier, subject, message, pending_message, form_definition, sorting, options, --div--;core.form.tabs:language, sys_language_uid, l10n_parent, l10n_source, l10n_diffsource',
         ],
     ],
     'columns' => [
@@ -62,6 +62,15 @@ return [
             'config' => [
                 'type' => 'text',
                 'rows' => 8,
+                'enableRichtext' => true,
+                'behaviour' => ['allowLanguageSynchronization' => true],
+            ],
+        ],
+        'pending_message' => [
+            'label' => $ll . 'finisher.pending_message',
+            'config' => [
+                'type' => 'text',
+                'rows' => 5,
                 'enableRichtext' => true,
                 'behaviour' => ['allowLanguageSynchronization' => true],
             ],

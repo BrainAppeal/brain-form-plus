@@ -1,0 +1,20 @@
+<f:layout name="SystemEmail" />
+<f:section name="Title">{title}</f:section>
+<f:section name="Main">
+{messageText -> f:format.raw()}
+<f:if condition="!{linkInMessage}">
+<f:translate key="LLL:EXT:brain_form_plus/Resources/Private/Language/locallang.xlf:doubleOptIn.mail.linkLabel"/>:
+{confirmationUrl -> f:format.raw()}
+</f:if>
+<f:translate key="LLL:EXT:brain_form_plus/Resources/Private/Language/locallang.xlf:doubleOptIn.mail.validity" arguments="{0: validityPeriod}"/>
+<f:if condition="{showFormValues}">
+<formvh:renderAllFormValues renderable="{form.formDefinition}" as="formValue"><f:spaceless>
+    <f:if condition="{formValue.isSection}">
+        <f:then>*** {formvh:translateElementProperty(element: formValue.element, property: 'label')} ***</f:then>
+        <f:else if="{formValue.isMultiValue}">{formvh:translateElementProperty(element: formValue.element, property: 'label') -> f:format.stripTags()}: <f:for each="{formValue.processedValue}" as="singleValue">- {singleValue}
+            </f:for></f:else>
+        <f:else>{formvh:translateElementProperty(element: formValue.element, property: 'label') -> f:format.stripTags()}: {formValue.processedValue -> f:format.raw()}</f:else>
+    </f:if>
+</f:spaceless>
+</formvh:renderAllFormValues></f:if>
+</f:section>

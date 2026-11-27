@@ -47,7 +47,24 @@ CREATE TABLE tx_formplus_finisher (
 	sorting int(11) unsigned DEFAULT '0' NOT NULL,
 	subject text,
 	message mediumtext,
+	pending_message mediumtext,
 
 	KEY form_definition (form_definition),
 	KEY language (l10n_parent,sys_language_uid)
+);
+
+#
+# Double opt-in: submissions waiting for confirmation (finisher "DoubleOptIn")
+#
+CREATE TABLE tx_formplus_optin (
+	form_identifier varchar(255) DEFAULT '' NOT NULL,
+	form_persistence_identifier varchar(255) DEFAULT '' NOT NULL,
+	token_hash varchar(64) DEFAULT '' NOT NULL,
+	email varchar(255) DEFAULT '' NOT NULL,
+	form_values mediumtext,
+	valid_until bigint(20) DEFAULT '0' NOT NULL,
+	confirmed bigint(20) DEFAULT '0' NOT NULL,
+
+	KEY token_hash (token_hash),
+	KEY cleanup (confirmed,valid_until)
 );
