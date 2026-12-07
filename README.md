@@ -1,5 +1,8 @@
 # Form Plus – editorial translations and element settings for EXT:form
 
+[![TYPO3 14](https://img.shields.io/badge/TYPO3-14-orange.svg)](https://get.typo3.org/version/14)
+[![License: GPL v2+](https://img.shields.io/badge/License-GPL%20v2%2B-blue.svg)](LICENSE.txt)
+
 TYPO3's form framework (EXT:form) is great for building forms, but it leaves two things to
 developers and translators that editors expect to do themselves:
 
@@ -26,14 +29,21 @@ Form Plus adds both to the form module:
 * **Double opt-in.** A finisher that sends a confirmation link by email; the other finishers
   (mail to the receiver, redirect …) only run after the user has confirmed.
 * **One sender for all mails and an upload size limit** as extension settings.
-* **powermail migration.** Together with [brain_powermail2form](https://www.brain-appeal.com/)
+* **powermail migration.** Together with [brain_powermail2form](https://github.com/BrainAppeal/brain-powermail2form)
   translated powermail forms are migrated including their translations.
 
 Forms stay regular EXT:form forms: the form editor, the plugin, finishers, validators, the
 YAML/JSON definition and EXT:form's own XLF translations keep working unchanged. Behind the
 scenes the form is stored as records (see "How it works"), but editors never need to touch them.
 
+## Installation
+
 Requirements: TYPO3 14.3, EXT:form (database storage for forms).
+
+```bash
+composer require brainappeal/brain-form-plus
+vendor/bin/typo3 extension:setup
+```
 
 ## Translating a form
 
@@ -103,8 +113,8 @@ The columns are the single source of truth for these values; the JSON columns of
 never contain them.
 
 Rendering of the CSS classes requires templates that output `properties.cssClass` /
-`renderingOptions.cssClass` (the core templates ignore unknown properties). The Academic Hero
-sitepackage does this for all element types.
+`renderingOptions.cssClass` (the core templates ignore unknown properties). The
+Fluid templates of your sitepackage have to do this for the element types you use.
 
 ## Conditional mandatory fields
 
@@ -299,7 +309,8 @@ Mails and uploads:
 
 ## powermail migration
 
-When `brainappeal/brain-powermail2form` is installed, localized powermail records (field titles,
+When [`brainappeal/brain-powermail2form`](https://github.com/BrainAppeal/brain-powermail2form)
+is installed, localized powermail records (field titles,
 placeholders, descriptions, option labels, mandatory texts, page titles, submit button labels
 and localized plugin mail texts) are migrated automatically as translations of the new form
 (`PowermailTranslationListener` listening to `AfterFormMigratedEvent`). The powermail field
@@ -317,6 +328,8 @@ plugins with double opt-in get the `DoubleOptIn` finisher.
   files.
 
 ## Development
+
+Run from the root of a TYPO3 project that has the extension in `packages/brain_form_plus`:
 
 ```bash
 vendor/bin/phpunit -c packages/brain_form_plus/phpunit.xml
@@ -339,3 +352,11 @@ Integration notes:
   (`TranslationWriter::storeAll()`: localizes missing records, then one DataHandler run with
   `l10n_state` `custom` for filled and `parent` for emptied fields), JavaScript
   `Resources/Public/JavaScript/backend/translation-editor.js` (Lit).
+
+## License
+
+Form Plus is free software, licensed under the GNU General Public License, version 2 or (at your
+option) any later version. See [LICENSE.txt](LICENSE.txt).
+
+Developed by [Brain Appeal GmbH](https://www.brain-appeal.com). Bug reports and pull requests
+are welcome in the [issue tracker](https://github.com/BrainAppeal/brain-form-plus/issues).

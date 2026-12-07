@@ -14,10 +14,9 @@
   },
   "authors": [
     {
-      "name": "Brain Appeal",
-      "role": "Company",
-      "email": "dev-admin@brain-appeal.com",
-      "homepage": "https://www.brain-appeal.com/"
+      "name": "Brain Appeal GmbH",
+      "email": "info@brain-appeal.com",
+      "homepage": "https://www.brain-appeal.com"
     }
   ],
   "keywords": [
@@ -27,7 +26,11 @@
     "localization",
     "powermail"
   ],
-  "homepage": "https://www.brain-appeal.com/",
+  "homepage": "https://github.com/BrainAppeal/brain-form-plus",
+  "support": {
+    "issues": "https://github.com/BrainAppeal/brain-form-plus/issues",
+    "source": "https://github.com/BrainAppeal/brain-form-plus"
+  },
   "autoload": {
     "psr-4": {
       "BrainAppeal\\FormPlus\\": "Classes/"
